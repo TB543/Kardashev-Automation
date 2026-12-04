@@ -4,12 +4,13 @@ using UnityEngine.Tilemaps;
 
 public class TileGenerator : MonoBehaviour
 {
-    [SerializeField] private Sprite[] sprites;
+    [SerializeField] private Biome[] biomes;
     [SerializeField] private Tilemap map;
 
     private Camera cam;
     private Plane mapPlane;
-    private Vector2Int[] currentBbox = { Vector2Int.zero, Vector2Int.zero };
+    private BiomeResolver biomeResolver;
+    private Vector2Int[] currentBbox = { Vector2Int.one * 1000000, Vector2Int.one * 1000000 };
     private readonly Vector2[] corners = { Vector2.zero, Vector2.up, Vector2.right, Vector2.one };
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -17,6 +18,7 @@ public class TileGenerator : MonoBehaviour
     {
         cam = Camera.main;
         mapPlane = new Plane(map.transform.forward, map.transform.position);
+        biomeResolver = new BiomeResolver(biomes, 0); // todo note this is the seed
     }
 
     // Update is called once per frame
@@ -79,9 +81,9 @@ public class TileGenerator : MonoBehaviour
     {
         foreach (Vector2Int cell in AreaDifference(visibleBbox, currentBbox))
         {
-            Sprite randomSprite = sprites[Random.Range(0, sprites.Length)];
+            Sprite[] sprites = biomeResolver.GetBiome(cell).tiles;
             Tile tile = ScriptableObject.CreateInstance<Tile>();
-            tile.sprite = randomSprite;
+            tile.sprite = sprites[Random.Range(0, sprites.Length)];
             map.SetTile((Vector3Int)cell, tile);
         }
     }

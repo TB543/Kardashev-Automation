@@ -451,14 +451,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2369b45d2122bb45bffb23c5b30f308, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TileGenerator
-  sprites:
-  - {fileID: 1920998282087354401, guid: 3a305a2343ae9e94cb22e8f1dcc8dc87, type: 3}
-  - {fileID: 7932798033344189819, guid: 9a0753ad09dfd0144b82127eadb6abfa, type: 3}
-  - {fileID: 6380043693398213610, guid: 8b6ba012772578641a8a9e670174bf00, type: 3}
-  - {fileID: 1947076145787013344, guid: a54d258b606c00a42a3e2a650b36e357, type: 3}
-  - {fileID: 4360390788417139489, guid: 77176c7c134b00045a1d9ac39c0f4935, type: 3}
-  - {fileID: -8955622168966212255, guid: 5432afc79b5607a48b69bc8db8b30a8e, type: 3}
-  - {fileID: 5251734906795025119, guid: d7cd3b93104fdb4419605797fc8b0e62, type: 3}
+  biomes:
+  - {fileID: 11400000, guid: 602f7a0527e5d4840bcd9a7225bcf9bc, type: 2}
+  - {fileID: 11400000, guid: ce75a4c4df042fd4caf07978d1b0c5d8, type: 2}
   map: {fileID: 1206531500}
 --- !u!483693784 &1206531499
 TilemapRenderer:
