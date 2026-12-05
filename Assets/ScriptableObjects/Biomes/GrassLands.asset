@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e103a88a93a137c4ca4a40059877f52c, type: 3}
   m_Name: GrassLands
   m_EditorClassIdentifier: Assembly-CSharp::Biome
-  tiles:
+  sprites:
   - {fileID: 7932798033344189819, guid: 9a0753ad09dfd0144b82127eadb6abfa, type: 3}
-  minTemperature: 0
-  maxTemperature: 0
-  minHumidity: 0
-  maxHumidity: 0
-  minElevation: 0.5
-  maxElevation: 1
+  settings:
+    minTemperature: 0
+    maxTemperature: 0
+    minHumidity: 0
+    maxHumidity: 0
+    minElevation: 0.5
+    maxElevation: 1

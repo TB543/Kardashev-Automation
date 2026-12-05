@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e103a88a93a137c4ca4a40059877f52c, type: 3}
   m_Name: Desert
   m_EditorClassIdentifier: Assembly-CSharp::Biome
-  tiles:
+  sprites:
   - {fileID: 4360390788417139489, guid: 77176c7c134b00045a1d9ac39c0f4935, type: 3}
-  minTemperature: 0
-  maxTemperature: 0
-  minHumidity: 0
-  maxHumidity: 0
-  minElevation: 0
-  maxElevation: 0
+  settings:
+    minTemperature: 0
+    maxTemperature: 0
+    minHumidity: 0
+    maxHumidity: 0
+    minElevation: 0
+    maxElevation: 0

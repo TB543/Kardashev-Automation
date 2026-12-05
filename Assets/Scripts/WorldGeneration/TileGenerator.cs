@@ -1,4 +1,8 @@
 using System.Collections.Generic;
+using System.Diagnostics;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -12,7 +16,7 @@ public class TileGenerator : MonoBehaviour
 
     private Camera cam;
     private Plane mapPlane;
-    private BiomeResolver biomeResolver;
+    private NativeArray<Biome.Settings> biomeSettings;
     private bool regernerateTerrain = false;
     private Vector2Int[] currentBbox = { Vector2Int.one * 1000000, Vector2Int.one * 1000000 };
     private readonly Vector2[] corners = { Vector2.zero, Vector2.up, Vector2.right, Vector2.one };
@@ -22,13 +26,15 @@ public class TileGenerator : MonoBehaviour
     {
         cam = Camera.main;
         mapPlane = new Plane(map.transform.forward, map.transform.position);
-        biomeResolver = new BiomeResolver(biomes, elevation, temperature, humidity, 0); // todo this 0 is the seed modify later
+        biomeSettings = new NativeArray<Biome.Settings>(biomes.Length, Allocator.Persistent);
+        ReloadBiomeSettings();
 
-        elevation.SetRegenerateTerrainFunction(this.RegenerateTerrain);
-        temperature.SetRegenerateTerrainFunction(this.RegenerateTerrain);
-        humidity.SetRegenerateTerrainFunction(this.RegenerateTerrain);
+        // todo these number values are the seed 
+        elevation.Init(this.ReloadBiomeSettings, 0);
+        temperature.Init(this.ReloadBiomeSettings, 1);
+        humidity.Init(this.ReloadBiomeSettings, 2);
         foreach (Biome biome in biomes)
-            biome.SetRegenerateTerrainFunction(this.RegenerateTerrain);
+            biome.Init(this.ReloadBiomeSettings);
     }
 
     // Update is called once per frame
@@ -41,10 +47,20 @@ public class TileGenerator : MonoBehaviour
         currentBbox = visibleBbox;
     }
 
+    // frees resources on exit
+    private void OnDestroy()
+    {
+        if (biomeSettings.IsCreated)
+            biomeSettings.Dispose();
+    }
+
     // regenerates all visible terrain only used for debugging
-    private void RegenerateTerrain()
+    private void ReloadBiomeSettings()
     {
         regernerateTerrain = true;
+        biomeSettings = new NativeArray<Biome.Settings>(biomes.Length, Allocator.Persistent);
+        for (int i = 0; i < biomes.Length; i++)
+            biomeSettings[i] = biomes[i].settings;
     }
 
     // gets the bbox off visible tiles
@@ -96,12 +112,31 @@ public class TileGenerator : MonoBehaviour
     // creates new tiles within the visible bbox that are not already drawn
     private void AddTiles(Vector2Int[] visibleBbox)
     {
-        foreach (Vector2Int cell in AreaDifference(visibleBbox, currentBbox))
+        // gets tiles as native array
+        List<Vector2Int> area = AreaDifference(visibleBbox, currentBbox);
+        NativeArray<int2> tiles = new NativeArray<int2>(area.Count, Allocator.TempJob);
+        for (int i = 0; i < area.Count; i++)
+            tiles[i] = new int2(area[i].x, area[i].y);
+
+        // submits job to calculate biomes for each tile
+        NativeArray<int> results = new NativeArray<int>(tiles.Length, Allocator.TempJob);
+        JobHandle job = new BiomeResolver
         {
-            Tile tile = ScriptableObject.CreateInstance<Tile>();
-            tile.sprite = biomeResolver.GetBiomeTile(cell);
-            map.SetTile((Vector3Int)cell, tile);
-        }
+            tiles=tiles,
+            elevation=elevation.settings,
+            temperature=temperature.settings,
+            humidity=humidity.settings,
+            biomes=biomeSettings,
+            results=results
+        }.Schedule(tiles.Length, 32);
+
+        // sets the tiles
+        job.Complete();
+        for (int i = 0; i < results.Length; i++)
+            map.SetTile((Vector3Int)area[i], biomes[results[i]].GetTile());
+        
+        tiles.Dispose();
+        results.Dispose();
     }
 
     // removes tiles outside of the visible bbox that have not already been removed

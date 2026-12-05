@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e103a88a93a137c4ca4a40059877f52c, type: 3}
   m_Name: Deep Ocean
   m_EditorClassIdentifier: Assembly-CSharp::Biome
-  tiles:
+  sprites:
   - {fileID: 1920998282087354401, guid: 3a305a2343ae9e94cb22e8f1dcc8dc87, type: 3}
-  minTemperature: 0
-  maxTemperature: 0
-  minHumidity: 0
-  maxHumidity: 0
-  minElevation: 0
-  maxElevation: 0.5
+  settings:
+    minTemperature: 0
+    maxTemperature: 0
+    minHumidity: 0
+    maxHumidity: 0
+    minElevation: 0
+    maxElevation: 0.5
