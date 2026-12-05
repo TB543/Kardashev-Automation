@@ -4,12 +4,16 @@ using UnityEngine.Tilemaps;
 
 public class TileGenerator : MonoBehaviour
 {
-    [SerializeField] private Biome[] biomes;
     [SerializeField] private Tilemap map;
+    [SerializeField] private Noise elevation;
+    [SerializeField] private Noise temperature;
+    [SerializeField] private Noise humidity;
+    [SerializeField] private Biome[] biomes;
 
     private Camera cam;
     private Plane mapPlane;
     private BiomeResolver biomeResolver;
+    private bool regernerateTerrain = false;
     private Vector2Int[] currentBbox = { Vector2Int.one * 1000000, Vector2Int.one * 1000000 };
     private readonly Vector2[] corners = { Vector2.zero, Vector2.up, Vector2.right, Vector2.one };
 
@@ -18,16 +22,29 @@ public class TileGenerator : MonoBehaviour
     {
         cam = Camera.main;
         mapPlane = new Plane(map.transform.forward, map.transform.position);
-        biomeResolver = new BiomeResolver(biomes, 0); // todo note this is the seed
+        biomeResolver = new BiomeResolver(biomes, elevation, temperature, humidity, 0); // todo this 0 is the seed modify later
+
+        elevation.SetRegenerateTerrainFunction(this.RegenerateTerrain);
+        temperature.SetRegenerateTerrainFunction(this.RegenerateTerrain);
+        humidity.SetRegenerateTerrainFunction(this.RegenerateTerrain);
+        foreach (Biome biome in biomes)
+            biome.SetRegenerateTerrainFunction(this.RegenerateTerrain);
     }
 
     // Update is called once per frame
     void Update()
     {
-        Vector2Int[] visibleBbox = GetVisibleBbox();
+        Vector2Int[] visibleBbox = regernerateTerrain ? new Vector2Int[] { Vector2Int.one * 1000000, Vector2Int.one * 1000000 } : GetVisibleBbox();
+        regernerateTerrain = false;
         AddTiles(visibleBbox);
         RemoveTiles(visibleBbox);
         currentBbox = visibleBbox;
+    }
+
+    // regenerates all visible terrain only used for debugging
+    private void RegenerateTerrain()
+    {
+        regernerateTerrain = true;
     }
 
     // gets the bbox off visible tiles
@@ -81,9 +98,8 @@ public class TileGenerator : MonoBehaviour
     {
         foreach (Vector2Int cell in AreaDifference(visibleBbox, currentBbox))
         {
-            Sprite[] sprites = biomeResolver.GetBiome(cell).tiles;
             Tile tile = ScriptableObject.CreateInstance<Tile>();
-            tile.sprite = sprites[Random.Range(0, sprites.Length)];
+            tile.sprite = biomeResolver.GetBiomeTile(cell);
             map.SetTile((Vector3Int)cell, tile);
         }
     }
