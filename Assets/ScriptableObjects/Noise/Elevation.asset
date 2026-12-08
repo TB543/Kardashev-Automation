@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Elevation
   m_EditorClassIdentifier: Assembly-CSharp::Noise
   settings:
-    octaves: 4
-    scale: 200
+    octaves: 1
+    scale: 1
     persistence: 0.5
     lacunarity: 2

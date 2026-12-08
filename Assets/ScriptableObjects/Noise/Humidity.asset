@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f7b02bb154896e4cad894560740ab9e, type: 3}
   m_Name: Humidity
   m_EditorClassIdentifier: Assembly-CSharp::Noise
-  octaves: 0
-  scale: 0
-  persistence: 0
-  lacunarity: 0
+  settings:
+    octaves: 0
+    scale: 0
+    persistence: 0
+    lacunarity: 0
