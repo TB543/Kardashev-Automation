@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 [CreateAssetMenu(fileName = "Biome", menuName = "Scriptable Objects/Biome")]
-public class Biome : ScriptableObject
+public class BiomeSO : ScriptableObject
 {
     [Serializable]
     public struct Settings

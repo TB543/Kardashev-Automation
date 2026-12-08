@@ -2,31 +2,22 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
-using UnityEngine;
 
 [BurstCompile]
 public struct BiomeResolver : IJobParallelFor
 {
-    public enum DebugReturnType
-    {
-        NoDebug,
-        ElevationNoise,
-        TemperatureNoise,
-        HumidityNoise
-    }
-
     [ReadOnly]
     public NativeArray<int2> tiles;
     [ReadOnly]
-    public Noise.Settings elevation;
+    public NoiseSO.Settings continentalness;
     [ReadOnly]
-    public Noise.Settings temperature;
+    public NoiseSO.Settings elevation;
     [ReadOnly]
-    public Noise.Settings humidity;
+    public NoiseSO.Settings temperature;
     [ReadOnly]
-    public NativeArray<Biome.Settings> biomes;
+    public NoiseSO.Settings humidity;
     [ReadOnly]
-    public DebugReturnType returnType;
+    public NativeArray<BiomeSO.Settings> biomes;
 
     [WriteOnly]
     public NativeArray<float> results;
@@ -35,24 +26,11 @@ public struct BiomeResolver : IJobParallelFor
     public void Execute(int index)
     {
         // get noise values
-        float e = GetNoise(tiles[index], elevation);
-        float t = GetNoise(tiles[index], temperature);
-        float h = GetNoise(tiles[index], humidity);
+        float c = NoiseFunctions.Perlin(tiles[index], continentalness);
+        float e = NoiseFunctions.Perlin(tiles[index], elevation);
+        float t = NoiseFunctions.Perlin(tiles[index], temperature);
+        float h = NoiseFunctions.Perlin(tiles[index], humidity);
         t = h = 0;  // todo Nan support
-
-        // handles debug return types
-        switch (returnType)
-        {
-            case DebugReturnType.ElevationNoise:
-                results[index] = e;
-                return;
-            case DebugReturnType.TemperatureNoise:
-                results[index] = t;
-                return;
-            case DebugReturnType.HumidityNoise:
-                results[index] = h;
-                return;
-        }
 
         // matching biome
         for (int i = 0; i < biomes.Length; i++)
@@ -61,34 +39,5 @@ public struct BiomeResolver : IJobParallelFor
                 h <= biomes[i].maxHumidity && e >= biomes[i].minElevation && e <= biomes[i].maxElevation)
                 results[index] = i;
         }
-    }
-
-    // perlin noise generator
-    private float GetNoise(int2 tile, Noise.Settings settings)
-    {
-        float amplitude = 1f;
-        float frequency = 1f;
-        float noiseHeight = 0f;
-        float maxPossibleHeight = 0f;
-        float baseX = tile.x / settings.scale;
-        float baseY = tile.y / settings.scale;
-
-        for (int i = 0; i < settings.octaves; i++)
-        {
-            int2 offset = settings.octaveOffsets[i];
-            float sampleX = baseX * frequency + offset.x;
-            float sampleY = baseY * frequency + offset.y;
-
-            // Remap from [0, 1] to [-1, 1] for better octave blending
-            float perlinValue = noise.snoise(new float2(sampleX, sampleY));
-            noiseHeight += perlinValue * amplitude;
-
-            maxPossibleHeight += amplitude;
-            amplitude *= settings.persistence;
-            frequency *= settings.lacunarity;
-        }
-
-        // Normalize back to [0, 1]
-        return math.unlerp(-maxPossibleHeight, maxPossibleHeight, noiseHeight);
     }
 }

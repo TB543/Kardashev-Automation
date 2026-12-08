@@ -4,7 +4,7 @@ using Unity.Mathematics;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "Noise", menuName = "Scriptable Objects/Noise")]
-public class Noise : ScriptableObject
+public class NoiseSO : ScriptableObject
 {
     [Serializable]
     public struct Settings

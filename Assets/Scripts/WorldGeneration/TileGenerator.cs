@@ -8,41 +8,42 @@ using UnityEngine.UI;
 
 public class TileGenerator : MonoBehaviour
 {
-    [SerializeField] private Tilemap map;
-    [SerializeField] private Noise elevation;
-    [SerializeField] private Noise temperature;
-    [SerializeField] private Noise humidity;
-    [SerializeField] private Biome[] biomes;
-    [SerializeField] private BiomeResolver.DebugReturnType debugMode = BiomeResolver.DebugReturnType.NoDebug;
+    [SerializeField] private NoiseSO continentalness;
+    [SerializeField] private NoiseSO elevation;
+    [SerializeField] private NoiseSO temperature;
+    [SerializeField] private NoiseSO humidity;
+    [SerializeField] private BiomeSO[] biomes;
 
     private Camera cam;
+    private Tilemap map;
     private Plane mapPlane;
-    private Texture2D debugNoiseTexture;
-    private NativeArray<Biome.Settings> biomeSettings;
+    private NativeArray<BiomeSO.Settings> biomeSettings;
     private bool regernerateTerrain = false;
-    private Vector2Int[] currentBbox = { Vector2Int.one * 1000, Vector2Int.one * 1000 };
+    private Vector2Int[] currentBbox = { Vector2Int.one * 10000, Vector2Int.one * 10000 };
     private readonly Vector2[] corners = { Vector2.zero, Vector2.up, Vector2.right, Vector2.one };
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         cam = Camera.main;
+        map = GetComponent<Tilemap>();
         mapPlane = new Plane(map.transform.forward, map.transform.position);
-        biomeSettings = new NativeArray<Biome.Settings>(biomes.Length, Allocator.Persistent);
+        biomeSettings = new NativeArray<BiomeSO.Settings>(biomes.Length, Allocator.Persistent);
         OnValidate();
 
         // todo these number values are the seed 
+        continentalness.Init(this.OnValidate, 0);
         elevation.Init(this.OnValidate, 0);
         temperature.Init(this.OnValidate, 1);
         humidity.Init(this.OnValidate, 2);
-        foreach (Biome biome in biomes)
+        foreach (BiomeSO biome in biomes)
             biome.Init(this.OnValidate);
     }
 
     // Update is called once per frame
     void Update()
     {
-        Vector2Int[] visibleBbox = regernerateTerrain ? new Vector2Int[] { Vector2Int.one * 1000, Vector2Int.one * 1000 } : GetVisibleBbox();
+        Vector2Int[] visibleBbox = regernerateTerrain ? new Vector2Int[] { Vector2Int.one * 10000, Vector2Int.one * 10000 } : GetVisibleBbox();
         regernerateTerrain = false;
         AddTiles(visibleBbox);
         RemoveTiles(visibleBbox);
@@ -60,9 +61,7 @@ public class TileGenerator : MonoBehaviour
     private void OnValidate()
     {
         regernerateTerrain = true;
-        biomeSettings = new NativeArray<Biome.Settings>(biomes.Length, Allocator.Persistent);
-        GetComponent<Canvas>().enabled = debugMode != BiomeResolver.DebugReturnType.NoDebug;
-        GetComponent<RawImage>().enabled = debugMode != BiomeResolver.DebugReturnType.NoDebug;
+        biomeSettings = new NativeArray<BiomeSO.Settings>(biomes.Length, Allocator.Persistent);
         for (int i = 0; i < biomes.Length; i++)
             biomeSettings[i] = biomes[i].settings;
     }
@@ -127,37 +126,18 @@ public class TileGenerator : MonoBehaviour
         JobHandle job = new BiomeResolver
         {
             tiles=tiles,
+            continentalness=continentalness.settings,
             elevation=elevation.settings,
             temperature=temperature.settings,
             humidity=humidity.settings,
             biomes=biomeSettings,
-            returnType=debugMode,
             results=results
         }.Schedule(tiles.Length, 32);
 
         // sets the tiles
         job.Complete();
-        if (debugMode == BiomeResolver.DebugReturnType.NoDebug)
-        {
-            for (int i = 0; i < results.Length; i++)
-                map.SetTile((Vector3Int)area[i], biomes[(int)results[i]].GetTile());
-        }
-
-        // note this debugging block will only work for 1 tile update, but its solely for debugging so does not matter
-        else if (results.Length > 1)
-        {
-            debugNoiseTexture = new Texture2D(visibleBbox[1].x - visibleBbox[0].x + 1, visibleBbox[1].y - visibleBbox[0].y + 1, TextureFormat.RGBA32, false);
-            Color[] pixels = new Color[results.Length];
-            for (int i = 0; i < results.Length; i++)
-            {
-                float value = Mathf.Clamp01(results[i]);
-                pixels[i] = new Color(value, value, value, 1f);
-            }
-            debugNoiseTexture.SetPixels(pixels);
-            debugNoiseTexture.Apply();
-            GetComponent<RawImage>().texture = debugNoiseTexture;
-            //GetComponent<RawImage>().color = Color.white;
-        }
+        for (int i = 0; i < results.Length; i++)
+            map.SetTile((Vector3Int)area[i], biomes[(int)results[i]].GetTile());
 
         tiles.Dispose();
         results.Dispose();
