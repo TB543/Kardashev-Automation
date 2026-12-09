@@ -123,9 +123,9 @@ public class TileGenerator : MonoBehaviour
     {
         // gets tiles as native array
         List<Vector2Int> area = AreaDifference(visibleBbox, currentBbox);
-        NativeArray<int2> tiles = new NativeArray<int2>(area.Count, Allocator.TempJob);
+        NativeArray<float2> tiles = new NativeArray<float2>(area.Count, Allocator.TempJob);
         for (int i = 0; i < area.Count; i++)
-            tiles[i] = new int2(area[i].x, area[i].y);
+            tiles[i] = new float2(area[i].x, area[i].y);
 
         // submits job to calculate biomes for each tile
         NativeArray<int> results = new NativeArray<int>(tiles.Length, Allocator.TempJob);

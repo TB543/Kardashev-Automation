@@ -16,7 +16,7 @@ public class NoiseDebugger : MonoBehaviour
     public struct NoiseJob : IJobParallelFor
     {
         [ReadOnly]
-        public NativeArray<int2> tiles;
+        public NativeArray<float2> tiles;
         [ReadOnly]
         public NoiseGenerator.Settings noise;
 
@@ -48,10 +48,10 @@ public class NoiseDebugger : MonoBehaviour
     {
         // setup job
         if (!Application.isPlaying || !noise.baseSettings.octaveOffsets.IsCreated) return;
-        NativeArray<int2> tiles = new NativeArray<int2>(size * size, Allocator.TempJob);
+        NativeArray<float2> tiles = new NativeArray<float2>(size * size, Allocator.TempJob);
         for (int x = 0; x < size; x++)
             for (int y = 0; y < size; y++)
-                tiles[(size * y) + x] = new int2(x, y);
+                tiles[(size * y) + x] = new float2(x, y);
 
         // submits job to calculate biomes for each tile
         NativeArray<float> results = new NativeArray<float>(tiles.Length, Allocator.TempJob);

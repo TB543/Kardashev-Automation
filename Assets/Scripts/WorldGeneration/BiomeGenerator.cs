@@ -32,7 +32,7 @@ public struct BiomeGenerator : IJobParallelFor
     }
 
     [ReadOnly]
-    public NativeArray<int2> tiles;
+    public NativeArray<float2> tiles;
     [ReadOnly]
     public NoiseGenerator.Settings continentalness;
     [ReadOnly]

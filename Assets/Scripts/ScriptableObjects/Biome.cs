@@ -18,7 +18,7 @@ public class Biome : ScriptableObject
         tiles = new Tile[sprites.Length];
         for (int i = 0; i < sprites.Length; i++)
         {
-            Tile tile = ScriptableObject.CreateInstance<Tile>();
+            Tile tile = CreateInstance<Tile>();
             tile.sprite = sprites[i];
             tiles[i] = tile;
         }

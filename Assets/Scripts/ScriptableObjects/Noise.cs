@@ -7,7 +7,8 @@ using UnityEngine;
 public class Noise : ScriptableObject
 {
     public NoiseGenerator.Settings baseSettings;
-    public NoiseGenerator.Modifiers[] modifiers;
+    public NoiseGenerator.PostProcessing[] postProcessing;
+    public NoiseGenerator.CoordinateTransformation[] coordinateTranformations;
 
     private int seed;
     private Action regenerateTerrain;
@@ -34,26 +35,33 @@ public class Noise : ScriptableObject
         if (!Application.isPlaying) return;
         if (baseSettings.octaveOffsets.IsCreated) 
             baseSettings.octaveOffsets.Dispose();
-        if (baseSettings.modifiers.IsCreated)
-            baseSettings.modifiers.Dispose();
+        if (baseSettings.postProcessing.IsCreated)
+            baseSettings.postProcessing.Dispose();
+        if (baseSettings.coordinateTransformations.IsCreated)
+            baseSettings.coordinateTransformations.Dispose();
     }
 
     // sets up the octave offset values
     private void RefreshSettings()
     {
-        // destroys old octave offsets
+        // destroys old arrays
         if (baseSettings.octaveOffsets.IsCreated)
             baseSettings.octaveOffsets.Dispose();
-        if (baseSettings.modifiers.IsCreated)
-            baseSettings.modifiers.Dispose();
+        if (baseSettings.postProcessing.IsCreated)
+            baseSettings.postProcessing.Dispose();
+        if (baseSettings.coordinateTransformations.IsCreated)
+            baseSettings.coordinateTransformations.Dispose();
 
-        // initalizes octave offsets
+        // initalizes arrays
         System.Random random = new System.Random(seed);
         baseSettings.octaveOffsets = new NativeArray<int2>(baseSettings.octaves, Allocator.Persistent);
         for (int i = 0; i < baseSettings.octaves; i++)
             baseSettings.octaveOffsets[i] = new int2(random.Next(-1000, 1000), random.Next(-1000, 1000));
-        baseSettings.modifiers = new NativeArray<NoiseGenerator.Modifiers>(modifiers.Length, Allocator.Persistent);
-        for (int i = 0; i < modifiers.Length; i++)
-            baseSettings.modifiers[i] = modifiers[i];
+        baseSettings.postProcessing = new NativeArray<NoiseGenerator.PostProcessing>(postProcessing.Length, Allocator.Persistent);
+        for (int i = 0; i < postProcessing.Length; i++)
+            baseSettings.postProcessing[i] = postProcessing[i];
+        baseSettings.coordinateTransformations = new NativeArray<NoiseGenerator.CoordinateTransformation>(coordinateTranformations.Length, Allocator.Persistent);
+        for (int i = 0; i < coordinateTranformations.Length; i++)
+            baseSettings.coordinateTransformations[i] = coordinateTranformations[i];
     }
 }
