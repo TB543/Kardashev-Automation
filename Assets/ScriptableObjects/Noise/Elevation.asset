@@ -17,3 +17,4 @@ MonoBehaviour:
     scale: 80
     persistence: 0.5
     lacunarity: 2
+  postProcessing: []

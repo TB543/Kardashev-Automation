@@ -8,16 +8,16 @@ using UnityEngine.UI;
 
 public class TileGenerator : MonoBehaviour
 {
-    [SerializeField] private NoiseSO continentalness;
-    [SerializeField] private NoiseSO elevation;
-    [SerializeField] private NoiseSO temperature;
-    [SerializeField] private NoiseSO humidity;
-    [SerializeField] private BiomeSO[] biomes;
+    [SerializeField] private Noise continentalness;
+    [SerializeField] private Noise elevation;
+    [SerializeField] private Noise temperature;
+    [SerializeField] private Noise humidity;
+    [SerializeField] private Biome[] biomes;
 
     private Camera cam;
     private Tilemap map;
     private Plane mapPlane;
-    private NativeArray<BiomeSO.Settings> biomeSettings;
+    private NativeArray<BiomeGenerator.Settings> biomeSettings;
     private bool regernerateTerrain = false;
     private Vector2Int[] currentBbox = { Vector2Int.one * 10000, Vector2Int.one * 10000 };
     private readonly Vector2[] corners = { Vector2.zero, Vector2.up, Vector2.right, Vector2.one };
@@ -28,7 +28,6 @@ public class TileGenerator : MonoBehaviour
         cam = Camera.main;
         map = GetComponent<Tilemap>();
         mapPlane = new Plane(map.transform.forward, map.transform.position);
-        biomeSettings = new NativeArray<BiomeSO.Settings>(biomes.Length, Allocator.Persistent);
         OnValidate();
 
         // todo these number values are the seed 
@@ -36,7 +35,7 @@ public class TileGenerator : MonoBehaviour
         elevation.Init(this.OnValidate, 0);
         temperature.Init(this.OnValidate, 1);
         humidity.Init(this.OnValidate, 2);
-        foreach (BiomeSO biome in biomes)
+        foreach (Biome biome in biomes)
             biome.Init(this.OnValidate);
     }
 
@@ -53,6 +52,10 @@ public class TileGenerator : MonoBehaviour
     // frees resources on exit
     private void OnDestroy()
     {
+        continentalness.OnDestroy();
+        elevation.OnDestroy();
+        temperature.OnDestroy();
+        humidity.OnDestroy();
         if (biomeSettings.IsCreated)
             biomeSettings.Dispose();
     }
@@ -60,8 +63,11 @@ public class TileGenerator : MonoBehaviour
     // regenerates all visible terrain when editor settings are changed
     private void OnValidate()
     {
+        if (!Application.isPlaying) return;
         regernerateTerrain = true;
-        biomeSettings = new NativeArray<BiomeSO.Settings>(biomes.Length, Allocator.Persistent);
+        if (biomeSettings.IsCreated)
+            biomeSettings.Dispose();
+        biomeSettings = new NativeArray<BiomeGenerator.Settings>(biomes.Length, Allocator.Persistent);
         for (int i = 0; i < biomes.Length; i++)
             biomeSettings[i] = biomes[i].settings;
     }
@@ -123,7 +129,7 @@ public class TileGenerator : MonoBehaviour
 
         // submits job to calculate biomes for each tile
         NativeArray<float> results = new NativeArray<float>(tiles.Length, Allocator.TempJob);
-        JobHandle job = new BiomeResolver
+        JobHandle job = new BiomeGenerator
         {
             tiles=tiles,
             continentalness=continentalness.settings,

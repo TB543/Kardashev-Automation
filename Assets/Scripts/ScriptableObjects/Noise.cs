@@ -4,21 +4,10 @@ using Unity.Mathematics;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "Noise", menuName = "Scriptable Objects/Noise")]
-public class NoiseSO : ScriptableObject
+public class Noise : ScriptableObject
 {
-    [Serializable]
-    public struct Settings
-    {
-        public int octaves;
-        public float scale;
-        public float persistence;
-        public float lacunarity;
-
-        [NonSerialized]
-        public NativeArray<int2> octaveOffsets;
-    }
-
-    public Settings settings;
+    public NoiseGenerator.Settings settings;
+    public NoiseGenerator.PostProcessing[] postProcessing;
 
     private int seed;
     private Action regenerateTerrain;
@@ -28,34 +17,43 @@ public class NoiseSO : ScriptableObject
     {
         regenerateTerrain = function;
         this.seed = seed;
-        SetOctaveOffsets();
+        RefreshSettings();
     }
 
     // called when values are updated in editor
     private void OnValidate()
     {
-        SetOctaveOffsets();
+        if (!Application.isPlaying) return;
+        RefreshSettings();
         regenerateTerrain?.Invoke();
     }
 
     // frees on destroy
-    private void OnDestroy()
+    public void OnDestroy()
     {
-        if (settings.octaveOffsets.IsCreated)
+        if (!Application.isPlaying) return;
+        if (settings.octaveOffsets.IsCreated) 
             settings.octaveOffsets.Dispose();
+        if (settings.postProcessing.IsCreated)
+            settings.postProcessing.Dispose();
     }
 
     // sets up the octave offset values
-    private void SetOctaveOffsets()
+    private void RefreshSettings()
     {
         // destroys old octave offsets
         if (settings.octaveOffsets.IsCreated)
             settings.octaveOffsets.Dispose();
+        if (settings.postProcessing.IsCreated)
+            settings.postProcessing.Dispose();
 
         // initalizes octave offsets
         System.Random random = new System.Random(seed);
         settings.octaveOffsets = new NativeArray<int2>(settings.octaves, Allocator.Persistent);
         for (int i = 0; i < settings.octaves; i++)
             settings.octaveOffsets[i] = new int2(random.Next(-1000000, 1000000), random.Next(-1000000, 1000000));
+        settings.postProcessing = new NativeArray<NoiseGenerator.PostProcessing>(postProcessing.Length, Allocator.Persistent);
+        for (int i = 0; i < postProcessing.Length; i++)
+            settings.postProcessing[i] = postProcessing[i];
     }
 }
