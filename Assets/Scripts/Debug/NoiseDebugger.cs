@@ -47,7 +47,7 @@ public class NoiseDebugger : MonoBehaviour
     private void OnValidate()
     {
         // setup job
-        if (!Application.isPlaying || !noise.settings.octaveOffsets.IsCreated) return;
+        if (!Application.isPlaying || !noise.baseSettings.octaveOffsets.IsCreated) return;
         NativeArray<int2> tiles = new NativeArray<int2>(size * size, Allocator.TempJob);
         for (int x = 0; x < size; x++)
             for (int y = 0; y < size; y++)
@@ -58,7 +58,7 @@ public class NoiseDebugger : MonoBehaviour
         JobHandle job = new NoiseJob
         {
             tiles = tiles,
-            noise=noise.settings,
+            noise=noise.baseSettings,
             results = results
         }.Schedule(tiles.Length, 32);
 

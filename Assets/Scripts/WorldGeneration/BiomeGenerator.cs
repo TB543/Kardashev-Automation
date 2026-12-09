@@ -45,7 +45,7 @@ public struct BiomeGenerator : IJobParallelFor
     public NativeArray<Settings> biomes;
 
     [WriteOnly]
-    public NativeArray<float> results;
+    public NativeArray<int> results;
 
     // finds a biome given the perlin & biome parameters, returns the index of the biome
     public void Execute(int index)

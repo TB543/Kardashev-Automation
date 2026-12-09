@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 6773900783887830656}
   - component: {fileID: 484840284503092701}
   m_Layer: 0
-  m_Name: NoiseDebug
+  m_Name: NoiseDebugView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

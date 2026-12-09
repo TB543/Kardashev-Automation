@@ -18,23 +18,24 @@ public static class NoiseGenerator
         [NonSerialized]
         public NativeArray<int2> octaveOffsets;
         [NonSerialized]
-        public NativeArray<PostProcessing> postProcessing;
+        public NativeArray<Modifiers> modifiers;
     }
 
     // all the available functions for post processing
     [Serializable]
-    public enum PostProcessingType
+    public enum ModifierType
     {
         Contrast,
+        Test
     }
 
     // struct to store the post processing function and parameters
     [Serializable]
-    public struct PostProcessing
+    public struct Modifiers
     {
-        public PostProcessingType type;
+        public ModifierType type;
 
-        [ShowIf("type", PostProcessingType.Contrast)]
+        [ShowIf("type", ModifierType.Contrast)]
         public float contrast;
     }
 
@@ -64,12 +65,12 @@ public static class NoiseGenerator
 
         // Normalize back to [0, 1] and apply post processing
         noiseHeight = math.unlerp(-maxPossibleHeight, maxPossibleHeight, noiseHeight);
-        foreach (PostProcessing postProcessing in settings.postProcessing)
+        foreach (Modifiers modifier in settings.modifiers)
         {
-            switch (postProcessing.type)
+            switch (modifier.type)
             {
-                case PostProcessingType.Contrast:
-                    noiseHeight = Contrast(noiseHeight, postProcessing);
+                case ModifierType.Contrast:
+                    noiseHeight = Contrast(noiseHeight, modifier);
                     break;
             }
         }
@@ -77,7 +78,7 @@ public static class NoiseGenerator
     }
 
     // applies contrast to noise
-    private static float Contrast(float noise, PostProcessing parameters)
+    private static float Contrast(float noise, Modifiers parameters)
     {
         return math.clamp((noise - 0.5f) * parameters.contrast + 0.5f, 0f, 1f);
     }

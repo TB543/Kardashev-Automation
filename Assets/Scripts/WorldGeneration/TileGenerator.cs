@@ -128,14 +128,14 @@ public class TileGenerator : MonoBehaviour
             tiles[i] = new int2(area[i].x, area[i].y);
 
         // submits job to calculate biomes for each tile
-        NativeArray<float> results = new NativeArray<float>(tiles.Length, Allocator.TempJob);
+        NativeArray<int> results = new NativeArray<int>(tiles.Length, Allocator.TempJob);
         JobHandle job = new BiomeGenerator
         {
             tiles=tiles,
-            continentalness=continentalness.settings,
-            elevation=elevation.settings,
-            temperature=temperature.settings,
-            humidity=humidity.settings,
+            continentalness=continentalness.baseSettings,
+            elevation=elevation.baseSettings,
+            temperature=temperature.baseSettings,
+            humidity=humidity.baseSettings,
             biomes=biomeSettings,
             results=results
         }.Schedule(tiles.Length, 32);
@@ -143,7 +143,7 @@ public class TileGenerator : MonoBehaviour
         // sets the tiles
         job.Complete();
         for (int i = 0; i < results.Length; i++)
-            map.SetTile((Vector3Int)area[i], biomes[(int)results[i]].GetTile());
+            map.SetTile((Vector3Int)area[i], biomes[results[i]].GetTile());
 
         tiles.Dispose();
         results.Dispose();

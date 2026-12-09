@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f7b02bb154896e4cad894560740ab9e, type: 3}
   m_Name: Elevation
   m_EditorClassIdentifier: Assembly-CSharp::Noise
-  settings:
-    octaves: 4
-    scale: 80
+  baseSettings:
+    octaves: 8
+    scale: 800
     persistence: 0.5
     lacunarity: 2
-  postProcessing: []
+  modifiers: []
