@@ -4,7 +4,6 @@ using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using UnityEngine.UI;
 
 public class TileGenerator : MonoBehaviour
 {
@@ -69,7 +68,7 @@ public class TileGenerator : MonoBehaviour
             biomeSettings.Dispose();
         biomeSettings = new NativeArray<BiomeGenerator.Settings>(biomes.Length, Allocator.Persistent);
         for (int i = 0; i < biomes.Length; i++)
-            biomeSettings[i] = biomes[i].settings;
+            biomeSettings[i] = biomes[i].Settings;
     }
 
     // gets the bbox off visible tiles
@@ -132,10 +131,10 @@ public class TileGenerator : MonoBehaviour
         JobHandle job = new BiomeGenerator
         {
             tiles=tiles,
-            continentalness=continentalness.baseSettings,
-            elevation=elevation.baseSettings,
-            temperature=temperature.baseSettings,
-            humidity=humidity.baseSettings,
+            continentalness=continentalness.Settings,
+            elevation=elevation.Settings,
+            temperature=temperature.Settings,
+            humidity=humidity.Settings,
             biomes=biomeSettings,
             results=results
         }.Schedule(tiles.Length, 32);

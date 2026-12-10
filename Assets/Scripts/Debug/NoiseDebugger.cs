@@ -1,5 +1,6 @@
 using Unity.Burst;
 using Unity.Collections;
+using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
@@ -7,7 +8,7 @@ using UnityEngine.UI;
 
 public class NoiseDebugger : MonoBehaviour
 {
-    [SerializeField] Noise noise;
+    [SerializeField] private Noise noise;
     [SerializeField] private int size = 2000;
 
 
@@ -18,7 +19,7 @@ public class NoiseDebugger : MonoBehaviour
         [ReadOnly]
         public NativeArray<float2> tiles;
         [ReadOnly]
-        public NoiseGenerator.Settings noise;
+        public BlobAssetReference<NoiseGenerator.Settings> settings;
 
         [WriteOnly]
         public NativeArray<float> results;
@@ -26,7 +27,7 @@ public class NoiseDebugger : MonoBehaviour
         // runs perlin in parallel
         public void Execute(int index)
         {
-            results[index] = NoiseGenerator.Perlin(tiles[index], noise);
+            results[index] = NoiseGenerator.Perlin(tiles[index], ref settings.Value);
         }
     }
 
@@ -47,7 +48,7 @@ public class NoiseDebugger : MonoBehaviour
     private void OnValidate()
     {
         // setup job
-        if (!Application.isPlaying || !noise.baseSettings.octaveOffsets.IsCreated) return;
+        if (!Application.isPlaying || !noise.Settings.IsCreated) return;
         NativeArray<float2> tiles = new NativeArray<float2>(size * size, Allocator.TempJob);
         for (int x = 0; x < size; x++)
             for (int y = 0; y < size; y++)
@@ -55,10 +56,11 @@ public class NoiseDebugger : MonoBehaviour
 
         // submits job to calculate biomes for each tile
         NativeArray<float> results = new NativeArray<float>(tiles.Length, Allocator.TempJob);
+        Debug.Log(noise.Settings);
         JobHandle job = new NoiseJob
         {
             tiles = tiles,
-            noise=noise.baseSettings,
+            settings=noise.Settings,
             results = results
         }.Schedule(tiles.Length, 32);
 

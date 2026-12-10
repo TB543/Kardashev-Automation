@@ -1,6 +1,7 @@
 using System;
 using Unity.Burst;
 using Unity.Collections;
+using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
@@ -34,13 +35,13 @@ public struct BiomeGenerator : IJobParallelFor
     [ReadOnly]
     public NativeArray<float2> tiles;
     [ReadOnly]
-    public NoiseGenerator.Settings continentalness;
+    public BlobAssetReference<NoiseGenerator.Settings> continentalness;
     [ReadOnly]
-    public NoiseGenerator.Settings elevation;
+    public BlobAssetReference<NoiseGenerator.Settings> elevation;
     [ReadOnly]
-    public NoiseGenerator.Settings temperature;
+    public BlobAssetReference<NoiseGenerator.Settings> temperature;
     [ReadOnly]
-    public NoiseGenerator.Settings humidity;
+    public BlobAssetReference<NoiseGenerator.Settings> humidity;
     [ReadOnly]
     public NativeArray<Settings> biomes;
 
@@ -51,10 +52,10 @@ public struct BiomeGenerator : IJobParallelFor
     public void Execute(int index)
     {
         // get noise values
-        float c = NoiseGenerator.Perlin(tiles[index], continentalness);
-        float e = NoiseGenerator.Perlin(tiles[index], elevation);
-        float t = NoiseGenerator.Perlin(tiles[index], temperature);
-        float h = NoiseGenerator.Perlin(tiles[index], humidity);
+        float c = NoiseGenerator.Perlin(tiles[index], ref continentalness.Value);
+        float e = NoiseGenerator.Perlin(tiles[index], ref elevation.Value);
+        float t = NoiseGenerator.Perlin(tiles[index], ref temperature.Value);
+        float h = NoiseGenerator.Perlin(tiles[index], ref humidity.Value);
         t = h = 0;  // todo Nan support
 
         // matching biome

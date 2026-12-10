@@ -1,0 +1,83 @@
+using System;
+using Unity.Burst;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+
+[BurstCompile]
+public static class NoisePostProcessing
+{
+    // all the available functions for post processing
+    public enum Type
+    {
+        Contrast,
+        Terrace,
+        Ridge,
+        Threshold
+    }
+
+    // struct to store the post processing function and parameters
+    [Serializable]
+    public struct Settings
+    {
+        public Type type;
+
+        [ShowIf("type", Type.Contrast)]
+        public float contrast;
+
+        [ShowIf("type", Type.Terrace)]
+        public int steps;
+
+        [ShowIf("type", Type.Threshold)]
+        [Range(0f, 1f)]
+        public float threshold;
+    }
+
+    // applies all post processing
+    public static float Process(float noise, ref BlobArray<Settings> processes)
+    {
+        for (int i = 0; i< processes.Length; i++)
+        {
+            switch (processes[i].type)
+            {
+                case Type.Contrast:
+                    noise = Contrast(noise, processes[i].contrast);
+                    break;
+                case Type.Terrace:
+                    noise = Terrace(noise, processes[i].steps);
+                    break;
+                case Type.Ridge:
+                    noise = Ridge(noise);
+                    break;
+                case Type.Threshold:
+                    noise = Threshold(noise, processes[i].threshold);
+                    break;
+            }
+        }
+        return noise;
+    }
+
+    // applies contrast to noise
+    private static float Contrast(float noise, float contrast)
+    {
+        return math.clamp((noise - 0.5f) * contrast + 0.5f, 0f, 1f);
+    }
+
+    // applies terracing
+    private static float Terrace(float noise, int steps)
+    {
+        return math.round(noise * steps) / steps;
+    }
+
+    // applies ridging
+    private static float Ridge(float noise)
+    {
+        return 2f * (0.5f - math.abs(0.5f - noise));
+    }
+
+    // applies threshold
+    private static float Threshold(float noise, float threshold)
+    {
+        return noise >= threshold ? 1f : 0f;
+    }
+}

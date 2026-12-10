@@ -5,11 +5,13 @@ using UnityEngine.Tilemaps;
 [CreateAssetMenu(fileName = "Biome", menuName = "Scriptable Objects/Biome")]
 public class Biome : ScriptableObject
 {
-    public Sprite[] sprites;
-    public BiomeGenerator.Settings settings;
+    [SerializeField] private Sprite[] sprites;
+    [SerializeField] private BiomeGenerator.Settings settings;
 
     private Action regenerateTerrain;
     private Tile[] tiles;
+
+    public BiomeGenerator.Settings Settings => settings;
 
     // sets the function to regenerate the terrain (called when values are changed in unity editor when debugging)
     public void Init(Action function)

@@ -1,31 +1,52 @@
 using System;
 using Unity.Collections;
+using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "Noise", menuName = "Scriptable Objects/Noise")]
 public class Noise : ScriptableObject
 {
-    public NoiseGenerator.Settings baseSettings;
-    public NoiseGenerator.PostProcessing[] postProcessing;
-    public NoiseGenerator.CoordinateTransformation[] coordinateTranformations;
+    [Serializable]
+    public struct CoordTransform
+    {
+        public NoiseCoordTransform.Settings transformSettings;
+        public NoisePostProcessing.Settings[] postProcessing;
+        public CoordTransform[] coordinateTransformations;  // todo fix serialization warning + make editor pretty
+    }
+
+    [SerializeField] private NoiseGenerator.Settings noise;
+    [SerializeField] private NoisePostProcessing.Settings[] postProcessing;
+    [SerializeField] private CoordTransform[] coordinateTranformations;
 
     private int seed;
     private Action regenerateTerrain;
+    private BlobAssetReference<NoiseGenerator.Settings> blob;
+
+    public BlobAssetReference<NoiseGenerator.Settings> Settings => blob;
 
     // sets the function to regenerate the terrain (called when values are changed in unity editor when debugging)
     public void Init(Action function, int seed)
     {
         regenerateTerrain = function;
         this.seed = seed;
-        RefreshSettings();
+        OnDestroy();
+        BlobBuilder builder = new BlobBuilder(Allocator.Temp);
+        ref NoiseGenerator.Settings root = ref builder.ConstructRoot<NoiseGenerator.Settings>();
+        root.octaves = noise.octaves;
+        root.scale = noise.scale;
+        root.persistence = noise.persistence;
+        root.lacunarity = noise.lacunarity;
+        InitSettings(ref root, postProcessing, coordinateTranformations, new System.Random(seed), builder);
+        blob = builder.CreateBlobAssetReference<NoiseGenerator.Settings>(Allocator.Persistent);
+        builder.Dispose();
     }
 
     // called when values are updated in editor
     private void OnValidate()
     {
         if (!Application.isPlaying) return;
-        RefreshSettings();
+        Init(regenerateTerrain, seed);
         regenerateTerrain?.Invoke();
     }
 
@@ -33,35 +54,35 @@ public class Noise : ScriptableObject
     public void OnDestroy()
     {
         if (!Application.isPlaying) return;
-        if (baseSettings.octaveOffsets.IsCreated) 
-            baseSettings.octaveOffsets.Dispose();
-        if (baseSettings.postProcessing.IsCreated)
-            baseSettings.postProcessing.Dispose();
-        if (baseSettings.coordinateTransformations.IsCreated)
-            baseSettings.coordinateTransformations.Dispose();
+        if (blob.IsCreated)
+            blob.Dispose();
     }
 
-    // sets up the octave offset values
-    private void RefreshSettings()
+    private void InitSettings(ref NoiseGenerator.Settings curr, NoisePostProcessing.Settings[] processes, CoordTransform[] transformations, System.Random random, BlobBuilder builder)
     {
-        // destroys old arrays
-        if (baseSettings.octaveOffsets.IsCreated)
-            baseSettings.octaveOffsets.Dispose();
-        if (baseSettings.postProcessing.IsCreated)
-            baseSettings.postProcessing.Dispose();
-        if (baseSettings.coordinateTransformations.IsCreated)
-            baseSettings.coordinateTransformations.Dispose();
+        // init arrays
+        var octaveOffsets = builder.Allocate(ref curr.octaveOffsets, curr.octaves);
+        var postProcessing = builder.Allocate(ref curr.postProcessing, processes.Length);
+        var coordinateTransformations = builder.Allocate(ref curr.coordinateTransformations, transformations.Length);
 
-        // initalizes arrays
-        System.Random random = new System.Random(seed);
-        baseSettings.octaveOffsets = new NativeArray<int2>(baseSettings.octaves, Allocator.Persistent);
-        for (int i = 0; i < baseSettings.octaves; i++)
-            baseSettings.octaveOffsets[i] = new int2(random.Next(-1000, 1000), random.Next(-1000, 1000));
-        baseSettings.postProcessing = new NativeArray<NoiseGenerator.PostProcessing>(postProcessing.Length, Allocator.Persistent);
-        for (int i = 0; i < postProcessing.Length; i++)
-            baseSettings.postProcessing[i] = postProcessing[i];
-        baseSettings.coordinateTransformations = new NativeArray<NoiseGenerator.CoordinateTransformation>(coordinateTranformations.Length, Allocator.Persistent);
-        for (int i = 0; i < coordinateTranformations.Length; i++)
-            baseSettings.coordinateTransformations[i] = coordinateTranformations[i];
+        // fill values
+        for (int i = 0; i < curr.octaves; i++)
+            octaveOffsets[i] = new int2(random.Next(-1000, 1000), random.Next(-1000, 1000));
+        for (int i = 0; i < processes.Length; i++)
+            postProcessing[i] = processes[i];
+
+        // recursively init noise settings in transformations
+        for (int i = 0; i < transformations.Length; i++)
+        {
+            ref var transformationNoise = ref coordinateTransformations[i].noise;
+            transformationNoise.octaves = transformations[i].transformSettings.noise.octaves;
+            transformationNoise.scale = transformations[i].transformSettings.noise.scale;
+            transformationNoise.persistence = transformations[i].transformSettings.noise.persistence;
+            transformationNoise.lacunarity = transformations[i].transformSettings.noise.lacunarity;
+
+            if (transformations[i].transformSettings.type == NoiseCoordTransform.Type.DomainWarp)
+                InitSettings(ref transformationNoise, transformations[i].postProcessing, transformations[i].coordinateTransformations, random, builder);
+            coordinateTransformations[i] = transformations[i].transformSettings;
+        }
     }
 }
