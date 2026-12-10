@@ -56,7 +56,6 @@ public class NoiseDebugger : MonoBehaviour
 
         // submits job to calculate biomes for each tile
         NativeArray<float> results = new NativeArray<float>(tiles.Length, Allocator.TempJob);
-        Debug.Log(noise.Settings);
         JobHandle job = new NoiseJob
         {
             tiles = tiles,

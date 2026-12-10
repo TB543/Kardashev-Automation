@@ -25,6 +25,8 @@ public static class NoiseCoordTransform
         public float y;
 
         [ShowIf("type", Type.DomainWarp)]
+        public float warpStrength;
+        [ShowIf("type", Type.DomainWarp)]
         public NoiseGenerator.Settings noise;
     }
 
@@ -39,6 +41,7 @@ public static class NoiseCoordTransform
                     coordinate = AxisStretch(coordinate, transformations[i].x, transformations[i].y);
                     break;
                 case Type.DomainWarp:
+                    coordinate = DomainWarp(coordinate, transformations[i].warpStrength, ref transformations[i].noise);
                     break;
             }
         }
@@ -53,9 +56,12 @@ public static class NoiseCoordTransform
         return coordinate;
     }
 
-    private static float2 DomainWarp(float2 coordinate, ref NoiseGenerator.Settings noise)
+    private static float2 DomainWarp(float2 coordinate, float warpStrength, ref NoiseGenerator.Settings noise)
     {
         float warpX = NoiseGenerator.Perlin(coordinate, ref noise);
+        float warpY = NoiseGenerator.Perlin(coordinate + 100, ref noise);
+        coordinate.x = coordinate.x + warpX * warpStrength;
+        coordinate.y = coordinate.y + warpX * warpStrength;
         return coordinate;
     }
 }
