@@ -49,13 +49,13 @@ public class NoiseDebugger : MonoBehaviour
     {
         // setup job
         if (!Application.isPlaying || !noise.Settings.IsCreated) return;
-        NativeArray<float2> tiles = new NativeArray<float2>(size * size, Allocator.TempJob);
+        NativeArray<float2> tiles = new(size * size, Allocator.TempJob);
         for (int x = 0; x < size; x++)
             for (int y = 0; y < size; y++)
-                tiles[(size * y) + x] = new float2(x, y);
+                tiles[(size * y) + x] = new(x, y);
 
         // submits job to calculate biomes for each tile
-        NativeArray<float> results = new NativeArray<float>(tiles.Length, Allocator.TempJob);
+        NativeArray<float> results = new(tiles.Length, Allocator.TempJob);
         JobHandle job = new NoiseJob
         {
             tiles = tiles,
@@ -65,10 +65,10 @@ public class NoiseDebugger : MonoBehaviour
 
         // sets the tiles
         job.Complete();
-        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        Texture2D texture = new(size, size, TextureFormat.RGBA32, false);
         Color[] pixels = new Color[results.Length];
         for (int i = 0; i < results.Length; i++)
-            pixels[i] = new Color(results[i], results[i], results[i], 1f);
+            pixels[i] = new(results[i], results[i], results[i], 1f);
 
         // draw
         texture.SetPixels(pixels);

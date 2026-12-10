@@ -8,11 +8,16 @@ using UnityEngine;
 public class Noise : ScriptableObject
 {
     [Serializable]
-    public struct CoordTransform
+    public class CoordTransform
     {
         public NoiseCoordTransform.Settings transformSettings;
         public NoisePostProcessing.Settings[] postProcessing;
-        public CoordTransform[] coordinateTransformations;  // todo fix serialization warning + make editor pretty
+
+        [SerializeReference]
+        public CoordTransform[] coordinateTransformations;  // todo make editor pretty
+
+        [NonSerialized]
+        public int arraySize;
     }
 
     [SerializeField] private NoiseGenerator.Settings noise;
@@ -28,16 +33,19 @@ public class Noise : ScriptableObject
     // sets the function to regenerate the terrain (called when values are changed in unity editor when debugging)
     public void Init(Action function, int seed)
     {
+        // initialize
         regenerateTerrain = function;
         this.seed = seed;
         OnDestroy();
-        BlobBuilder builder = new BlobBuilder(Allocator.Temp);
+        BlobBuilder builder = new(Allocator.Temp);
         ref NoiseGenerator.Settings root = ref builder.ConstructRoot<NoiseGenerator.Settings>();
+
+        // load settings
         root.octaves = noise.octaves;
         root.scale = noise.scale;
         root.persistence = noise.persistence;
         root.lacunarity = noise.lacunarity;
-        InitSettings(ref root, postProcessing, coordinateTranformations, new System.Random(seed), builder);
+        InitSettings(ref root, postProcessing, coordinateTranformations, new(seed), builder);
         blob = builder.CreateBlobAssetReference<NoiseGenerator.Settings>(Allocator.Persistent);
         builder.Dispose();
     }
@@ -45,6 +53,7 @@ public class Noise : ScriptableObject
     // called when values are updated in editor
     private void OnValidate()
     {
+        InitCoordTransforms(coordinateTranformations);
         if (!Application.isPlaying) return;
         Init(regenerateTerrain, seed);
         regenerateTerrain?.Invoke();
@@ -58,6 +67,19 @@ public class Noise : ScriptableObject
             blob.Dispose();
     }
 
+    // creates serialized references for coord transforms as needed
+    private void InitCoordTransforms(CoordTransform[] transforms)
+    {
+        foreach (CoordTransform transform in transforms)
+        {
+            if (transform.coordinateTransformations == null) continue;
+            for (int i = transform.arraySize; i < transform.coordinateTransformations.Length; i++)
+                transform.coordinateTransformations[i] = new();
+            transform.arraySize = transform.coordinateTransformations.Length;
+            InitCoordTransforms(transform.coordinateTransformations);
+        }
+    }
+
     private void InitSettings(ref NoiseGenerator.Settings curr, NoisePostProcessing.Settings[] processes, CoordTransform[] transformations, System.Random random, BlobBuilder builder)
     {
         // init arrays
@@ -67,7 +89,7 @@ public class Noise : ScriptableObject
 
         // fill values
         for (int i = 0; i < curr.octaves; i++)
-            octaveOffsets[i] = new int2(random.Next(-1000, 1000), random.Next(-1000, 1000));
+            octaveOffsets[i] = new(random.Next(-1000, 1000), random.Next(-1000, 1000));
         for (int i = 0; i < processes.Length; i++)
             postProcessing[i] = processes[i];
 

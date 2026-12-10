@@ -26,7 +26,7 @@ public class TileGenerator : MonoBehaviour
     {
         cam = Camera.main;
         map = GetComponent<Tilemap>();
-        mapPlane = new Plane(map.transform.forward, map.transform.position);
+        mapPlane = new(map.transform.forward, map.transform.position);
         OnValidate();
 
         // todo these number values are the seed 
@@ -66,7 +66,7 @@ public class TileGenerator : MonoBehaviour
         regernerateTerrain = true;
         if (biomeSettings.IsCreated)
             biomeSettings.Dispose();
-        biomeSettings = new NativeArray<BiomeGenerator.Settings>(biomes.Length, Allocator.Persistent);
+        biomeSettings = new(biomes.Length, Allocator.Persistent);
         for (int i = 0; i < biomes.Length; i++)
             biomeSettings[i] = biomes[i].Settings;
     }
@@ -75,7 +75,7 @@ public class TileGenerator : MonoBehaviour
     private Vector2Int[] GetVisibleBbox()
     {
         // calcualtes position of each corner
-        Vector2Int[] bbox = { new Vector2Int(int.MaxValue, int.MaxValue), new Vector2Int(int.MinValue, int.MinValue) };
+        Vector2Int[] bbox = { new(int.MaxValue, int.MaxValue), new(int.MinValue, int.MinValue) };
         foreach (Vector2 corner in corners)
         {
             Ray ray = cam.ViewportPointToRay(corner);
@@ -104,12 +104,12 @@ public class TileGenerator : MonoBehaviour
     // gets the area contained exclusively in the first bbox
     private List<Vector2Int> AreaDifference(Vector2Int[] bbox1, Vector2Int[] bbox2)
     {
-        List<Vector2Int> result = new List<Vector2Int>();
+        List<Vector2Int> result = new();
         for (int x = bbox1[0].x; x <= bbox1[1].x; x++)
         {
             for (int y = bbox1[0].y; y <= bbox1[1].y; y++)
             {
-                Vector2Int cell = new Vector2Int(x, y);
+                Vector2Int cell = new(x, y);
                 if (cell.x < bbox2[0].x || cell.x > bbox2[1].x || cell.y < bbox2[0].y || cell.y > bbox2[1].y)
                     result.Add(cell);
             }
@@ -122,12 +122,12 @@ public class TileGenerator : MonoBehaviour
     {
         // gets tiles as native array
         List<Vector2Int> area = AreaDifference(visibleBbox, currentBbox);
-        NativeArray<float2> tiles = new NativeArray<float2>(area.Count, Allocator.TempJob);
+        NativeArray<float2> tiles = new(area.Count, Allocator.TempJob);
         for (int i = 0; i < area.Count; i++)
-            tiles[i] = new float2(area[i].x, area[i].y);
+            tiles[i] = new(area[i].x, area[i].y);
 
         // submits job to calculate biomes for each tile
-        NativeArray<int> results = new NativeArray<int>(tiles.Length, Allocator.TempJob);
+        NativeArray<int> results = new(tiles.Length, Allocator.TempJob);
         JobHandle job = new BiomeGenerator
         {
             tiles=tiles,
