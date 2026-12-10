@@ -1,7 +1,6 @@
 using System;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Mathematics;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "Noise", menuName = "Scriptable Objects/Noise")]
@@ -10,11 +9,15 @@ public class Noise : ScriptableObject
     [Serializable]
     public class CoordTransform
     {
+        [Unpack]
         public NoiseCoordTransform.Settings transformSettings;
+
+        [ShowIf("transformSettings.type", NoiseCoordTransform.Type.DomainWarp)]
         public NoisePostProcessing.Settings[] postProcessing;
 
         [SerializeReference]
-        public CoordTransform[] coordinateTransformations;  // todo make editor pretty
+        [ShowIf("transformSettings.type", NoiseCoordTransform.Type.DomainWarp)]
+        public CoordTransform[] coordinateTransformations;
 
         [NonSerialized]
         public int arraySize;

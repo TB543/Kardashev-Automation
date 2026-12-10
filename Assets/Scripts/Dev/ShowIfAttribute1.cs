@@ -9,7 +9,7 @@ public class ShowIfAttribute : PropertyAttribute
     public string Condition => condition;
     public object Value => value;
 
-    public ShowIfAttribute(string condition, object value)
+    public ShowIfAttribute(string condition, object value) : base(true)
     {
         this.condition = condition;
         this.value = value;
