@@ -18,9 +18,6 @@ public class Noise : ScriptableObject
         [SerializeReference]
         [ShowIf("transformSettings.type", NoiseCoordTransform.Type.DomainWarp)]
         public CoordTransform[] coordinateTransformations;
-
-        [NonSerialized]
-        public int arraySize;
     }
 
     [SerializeField] private NoiseGenerator.Settings noise;
@@ -76,9 +73,9 @@ public class Noise : ScriptableObject
         foreach (CoordTransform transform in transforms)
         {
             if (transform.coordinateTransformations == null) continue;
-            for (int i = transform.arraySize; i < transform.coordinateTransformations.Length; i++)
-                transform.coordinateTransformations[i] = new();
-            transform.arraySize = transform.coordinateTransformations.Length;
+            for (int i = 0; i < transform.coordinateTransformations.Length; i++)
+                if (transform.coordinateTransformations[i] == null)
+                    transform.coordinateTransformations[i] = new();
             InitCoordTransforms(transform.coordinateTransformations);
         }
     }

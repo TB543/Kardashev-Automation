@@ -18,43 +18,7 @@ MonoBehaviour:
     persistence: 0.5
     lacunarity: 2
   postProcessing: []
-  coordinateTranformations:
-  - transformSettings:
-      type: 1
-      x: 0
-      y: 0
-      warpStrength: 0
-      noise:
-        octaves: 0
-        scale: 0
-        persistence: 0
-        lacunarity: 0
-    postProcessing:
-    - type: 0
-      contrast: 0
-      steps: 0
-      threshold: 0
-    - type: 0
-      contrast: 0
-      steps: 0
-      threshold: 0
-    coordinateTransformations:
-    - rid: 8000773620203520127
+  coordinateTranformations: []
   references:
     version: 2
-    RefIds:
-    - rid: 8000773620203520127
-      type: {class: Noise/CoordTransform, ns: , asm: Assembly-CSharp}
-      data:
-        transformSettings:
-          type: 0
-          x: 0
-          y: 0
-          warpStrength: 0
-          noise:
-            octaves: 0
-            scale: 0
-            persistence: 0
-            lacunarity: 0
-        postProcessing: []
-        coordinateTransformations: []
+    RefIds: []
