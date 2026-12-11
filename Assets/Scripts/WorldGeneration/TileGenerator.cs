@@ -7,7 +7,7 @@ using UnityEngine.Tilemaps;
 
 public class TileGenerator : MonoBehaviour
 {
-    [SerializeField] private Noise continentalness;
+    [SerializeField] private Noise continentMask;
     [SerializeField] private Noise elevation;
     [SerializeField] private Noise temperature;
     [SerializeField] private Noise humidity;
@@ -30,7 +30,7 @@ public class TileGenerator : MonoBehaviour
         OnValidate();
 
         // todo these number values are the seed 
-        continentalness.Init(this.OnValidate, 0);
+        continentMask.Init(this.OnValidate, 0);
         elevation.Init(this.OnValidate, 0);
         temperature.Init(this.OnValidate, 1);
         humidity.Init(this.OnValidate, 2);
@@ -51,7 +51,7 @@ public class TileGenerator : MonoBehaviour
     // frees resources on exit
     private void OnDestroy()
     {
-        continentalness.OnDestroy();
+        continentMask.OnDestroy();
         elevation.OnDestroy();
         temperature.OnDestroy();
         humidity.OnDestroy();
@@ -131,7 +131,7 @@ public class TileGenerator : MonoBehaviour
         JobHandle job = new BiomeGenerator
         {
             tiles=tiles,
-            continentalness=continentalness.Settings,
+            continentalness=continentMask.Settings,
             elevation=elevation.Settings,
             temperature=temperature.Settings,
             humidity=humidity.Settings,

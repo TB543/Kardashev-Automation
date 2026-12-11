@@ -35,27 +35,7 @@ rocket: people cars -- resource cars -- hazard resource cars
 
 
 
-
-
--- resources
-wood
-rocks
-iron
-coal
-oil
-lithium
-uranium
-gold
-steel (crafted)
-plastic (crafted)
-gasoline (crafted)
-circit boards (crafted)
-
-
-
-
-
--- biomes and their resources
+-- biomes
 ocean
 river
 beach
@@ -64,6 +44,24 @@ forest
 rocky
 desert
 ice
+
+
+
+
+
+-- resources
+wood -- forest, planes
+rocks -- planes, rocky
+iron -- rocky, planes
+coal -- rocky
+oil -- desert, ocean
+lithium -- desert
+uranium -- ice
+gold -- ice
+steel (crafted)
+plastic (crafted)
+gasoline (crafted)
+circit boards (crafted)
 
 
 

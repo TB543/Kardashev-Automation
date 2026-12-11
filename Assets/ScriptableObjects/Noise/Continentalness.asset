@@ -12,13 +12,74 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f7b02bb154896e4cad894560740ab9e, type: 3}
   m_Name: Continentalness
   m_EditorClassIdentifier: Assembly-CSharp::Noise
-  noise:
-    octaves: 4
-    scale: 800
-    persistence: 0.5
-    lacunarity: 2
+  scale: 800
+  octaves:
+  - frequency: 1
+    amplitude: 1
+  - frequency: 2
+    amplitude: 0.5
+  - frequency: 4
+    amplitude: 0.25
+  - frequency: 8
+    amplitude: 0.125
   postProcessing: []
-  coordinateTranformations: []
+  coordinateTranformations:
+  - transformSettings:
+      type: 1
+      x: 10
+      y: 1
+      warpStrength: 2
+      noise:
+        scale: 1
+    octaves:
+    - frequency: 1
+      amplitude: 1
+    postProcessing:
+    - type: 3
+      contrast: 0
+      steps: 0
+      threshold: 0.444
+      power: 0
+    coordinateTransformations:
+    - rid: 8000773646929100880
+  - transformSettings:
+      type: 0
+      x: 5
+      y: 1
+      warpStrength: 2
+      noise:
+        scale: 1
+    octaves:
+    - frequency: 1
+      amplitude: 1
+    postProcessing:
+    - type: 3
+      contrast: 0
+      steps: 0
+      threshold: 0.444
+      power: 0
+    coordinateTransformations:
+    - rid: 8000773646929100880
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 8000773646929100880
+      type: {class: Noise/CoordTransform, ns: , asm: Assembly-CSharp}
+      data:
+        transformSettings:
+          type: 1
+          x: 1
+          y: 1
+          warpStrength: 1
+          noise:
+            scale: 1
+        octaves:
+        - frequency: 1
+          amplitude: 1
+        postProcessing:
+        - type: 1
+          contrast: 0
+          steps: 5
+          threshold: 0
+          power: 0
+        coordinateTransformations: []

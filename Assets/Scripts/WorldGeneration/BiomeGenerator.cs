@@ -53,7 +53,7 @@ public struct BiomeGenerator : IJobParallelFor
     {
         // get noise values
         float c = NoiseGenerator.Perlin(tiles[index], ref continentalness.Value);
-        float e = NoiseGenerator.Perlin(tiles[index], ref elevation.Value);
+        float e = c == 1 ? NoiseGenerator.Perlin(tiles[index], ref elevation.Value) : 0;
         float t = NoiseGenerator.Perlin(tiles[index], ref temperature.Value);
         float h = NoiseGenerator.Perlin(tiles[index], ref humidity.Value);
         t = h = 0;  // todo Nan support

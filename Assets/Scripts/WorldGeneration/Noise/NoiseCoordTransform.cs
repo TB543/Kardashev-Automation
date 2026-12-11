@@ -27,6 +27,7 @@ public static class NoiseCoordTransform
         [ShowIf("type", Type.DomainWarp)]
         public float warpStrength;
         [ShowIf("type", Type.DomainWarp)]
+        [Unpack]
         public NoiseGenerator.Settings noise;
     }
 

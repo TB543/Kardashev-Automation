@@ -6,17 +6,25 @@ using Unity.Entities;
 [BurstCompile]
 public static class NoiseGenerator
 {
+    // settings for an individual octave
+    [Serializable]
+    public struct Octave
+    {
+        public float frequency;
+        public float amplitude;
+
+        [NonSerialized]
+        public int2 offset;
+    }
+
     // full parameters for noise generation dynamically generated at runtime
     [Serializable]
     public struct Settings
     {
-        public int octaves;
         public float scale;
-        public float persistence;
-        public float lacunarity;
 
         [NonSerialized]
-        public BlobArray<int2> octaveOffsets;
+        public BlobArray<Octave> octaves;
         [NonSerialized]
         public BlobArray<NoisePostProcessing.Settings> postProcessing;
         [NonSerialized]
@@ -27,25 +35,16 @@ public static class NoiseGenerator
     public static float Perlin(float2 tile, ref Settings settings)
     {
         // base values
-        float amplitude = 1f;
-        float frequency = 1f;
         float noiseHeight = 0f;
         float maxPossibleHeight = 0f;
         float2 coordinate = NoiseCoordTransform.Transform(tile / settings.scale, ref settings.coordinateTransformations);
 
         // calculates base noise
-        for (int i = 0; i < settings.octaves; i++)
+        for (int i = 0; i < settings.octaves.Length; i++)
         {
-            int2 offset = settings.octaveOffsets[i];
-            float sampleX = coordinate.x * frequency + offset.x;
-            float sampleY = coordinate.y * frequency + offset.y;
-
-            float perlinValue = noise.cnoise(new float2(sampleX, sampleY));
-            noiseHeight += perlinValue * amplitude;
-
-            maxPossibleHeight += amplitude;
-            amplitude *= settings.persistence;
-            frequency *= settings.lacunarity;
+            Octave octave = settings.octaves[i];
+            noiseHeight += noise.cnoise(coordinate * octave.frequency + octave.offset) * octave.amplitude;
+            maxPossibleHeight += octave.amplitude;
         }
 
         // Normalize back to [0, 1] and apply post processing

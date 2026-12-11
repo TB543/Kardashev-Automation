@@ -13,6 +13,9 @@ public class Noise : ScriptableObject
         public NoiseCoordTransform.Settings transformSettings;
 
         [ShowIf("transformSettings.type", NoiseCoordTransform.Type.DomainWarp)]
+        public NoiseGenerator.Octave[] octaves;
+
+        [ShowIf("transformSettings.type", NoiseCoordTransform.Type.DomainWarp)]
         public NoisePostProcessing.Settings[] postProcessing;
 
         [SerializeReference]
@@ -20,7 +23,8 @@ public class Noise : ScriptableObject
         public CoordTransform[] coordinateTransformations;
     }
 
-    [SerializeField] private NoiseGenerator.Settings noise;
+    [SerializeField] private float scale;
+    [SerializeField] private NoiseGenerator.Octave[] octaves;
     [SerializeField] private NoisePostProcessing.Settings[] postProcessing;
     [SerializeField] private CoordTransform[] coordinateTranformations;
 
@@ -37,15 +41,19 @@ public class Noise : ScriptableObject
         regenerateTerrain = function;
         this.seed = seed;
         OnDestroy();
+        System.Random random = new(seed);
         BlobBuilder builder = new(Allocator.Temp);
         ref NoiseGenerator.Settings root = ref builder.ConstructRoot<NoiseGenerator.Settings>();
 
         // load settings
-        root.octaves = noise.octaves;
-        root.scale = noise.scale;
-        root.persistence = noise.persistence;
-        root.lacunarity = noise.lacunarity;
-        InitSettings(ref root, postProcessing, coordinateTranformations, new(seed), builder);
+        root.scale = scale;
+        CoordTransform settings = new CoordTransform
+        {
+            octaves=octaves,
+            postProcessing=postProcessing,
+            coordinateTransformations=coordinateTranformations
+        };
+        InitSettings(ref root, settings, random, builder);
         blob = builder.CreateBlobAssetReference<NoiseGenerator.Settings>(Allocator.Persistent);
         builder.Dispose();
     }
@@ -80,31 +88,32 @@ public class Noise : ScriptableObject
         }
     }
 
-    private void InitSettings(ref NoiseGenerator.Settings curr, NoisePostProcessing.Settings[] processes, CoordTransform[] transformations, System.Random random, BlobBuilder builder)
+    private void InitSettings(ref NoiseGenerator.Settings curr, CoordTransform settings, System.Random random, BlobBuilder builder)
     {
         // init arrays
-        var octaveOffsets = builder.Allocate(ref curr.octaveOffsets, curr.octaves);
-        var postProcessing = builder.Allocate(ref curr.postProcessing, processes.Length);
-        var coordinateTransformations = builder.Allocate(ref curr.coordinateTransformations, transformations.Length);
+        BlobBuilderArray<NoiseGenerator.Octave> octavesBlob = builder.Allocate(ref curr.octaves, settings.octaves.Length);
+        BlobBuilderArray<NoisePostProcessing.Settings> processesBlob = builder.Allocate(ref curr.postProcessing, settings.postProcessing.Length);
+        BlobBuilderArray<NoiseCoordTransform.Settings> transformationsBlob = builder.Allocate(ref curr.coordinateTransformations, settings.coordinateTransformations.Length);
 
         // fill values
-        for (int i = 0; i < curr.octaves; i++)
-            octaveOffsets[i] = new(random.Next(-1000, 1000), random.Next(-1000, 1000));
-        for (int i = 0; i < processes.Length; i++)
-            postProcessing[i] = processes[i];
+        for (int i = 0; i < settings.postProcessing.Length; i++)
+            processesBlob[i] = settings.postProcessing[i];
+        for (int i = 0; i < settings.octaves.Length; i++)
+        {
+            octavesBlob[i].frequency = settings.octaves[i].frequency;
+            octavesBlob[i].amplitude = settings.octaves[i].amplitude;
+            octavesBlob[i].offset = new(random.Next(-1000, 1000), random.Next(-1000, 1000));
+        }
 
         // recursively init noise settings in transformations
-        for (int i = 0; i < transformations.Length; i++)
+        for (int i = 0; i < settings.coordinateTransformations.Length; i++)
         {
-            ref var transformationNoise = ref coordinateTransformations[i].noise;
-            transformationNoise.octaves = transformations[i].transformSettings.noise.octaves;
-            transformationNoise.scale = transformations[i].transformSettings.noise.scale;
-            transformationNoise.persistence = transformations[i].transformSettings.noise.persistence;
-            transformationNoise.lacunarity = transformations[i].transformSettings.noise.lacunarity;
+            ref NoiseGenerator.Settings transformationNoise = ref transformationsBlob[i].noise;
+            transformationNoise.scale = settings.coordinateTransformations[i].transformSettings.noise.scale;
 
-            if (transformations[i].transformSettings.type == NoiseCoordTransform.Type.DomainWarp)
-                InitSettings(ref transformationNoise, transformations[i].postProcessing, transformations[i].coordinateTransformations, random, builder);
-            coordinateTransformations[i] = transformations[i].transformSettings;
+            if (settings.coordinateTransformations[i].transformSettings.type == NoiseCoordTransform.Type.DomainWarp)
+                InitSettings(ref transformationNoise, settings.coordinateTransformations[i], random, builder);
+            transformationsBlob[i] = settings.coordinateTransformations[i].transformSettings;
         }
     }
 }
