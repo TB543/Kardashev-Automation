@@ -61,7 +61,7 @@ public class NoiseDebugger : MonoBehaviour
         bool warning = false;
         for (int i = 0; i < results.Length; i++)
         {
-            if (results[i].type == NoiseJob.Type.Biome)
+            if (results[i].type == NoiseJob.Type.Biome && (int)results[i].value != -1)
                 pixels[i] = Biome.GetById((int)results[i].value).DebugColor;
             else
             {

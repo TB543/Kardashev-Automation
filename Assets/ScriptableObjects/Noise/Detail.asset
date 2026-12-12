@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f7b02bb154896e4cad894560740ab9e, type: 3}
+  m_Name: Detail
+  m_EditorClassIdentifier: Assembly-CSharp::Noise
+  scale: 150
+  octaves:
+  - frequency: 1
+    amplitude: 1
+  - frequency: 2
+    amplitude: 0.5
+  - frequency: 4
+    amplitude: 0.25
+  - frequency: 8
+    amplitude: 0.125
+  postProcessing:
+  - type: 5
+    contrast: 0
+    steps: 0
+    threshold: 0
+    power: 0
+  - type: 2
+    contrast: 0
+    steps: 0
+    threshold: 0
+    power: 0
+  coordinateTranformations: []
+  splines:
+  - settings:
+      type: 1
+      min: 0
+      max: 0.6
+      value: 0
+    possibleBiomes:
+    - {fileID: 11400000, guid: 11978c4af952c85448a24f09baa6984a, type: 2}
+    - {fileID: 11400000, guid: 602f7a0527e5d4840bcd9a7225bcf9bc, type: 2}
+    - {fileID: 11400000, guid: 55edb5759b6df084fb38eddbf778212c, type: 2}
+    - {fileID: 11400000, guid: c070098a7a6021743bde945286081181, type: 2}
+    - {fileID: 11400000, guid: ee78c647ac812f54ab3bf8c80808c6a3, type: 2}
+    - {fileID: 11400000, guid: c3c1a646e4007de4a9b5255c0a3573af, type: 2}
+    - {fileID: 11400000, guid: 8a4a4666dac3f1146bec091dd12c102a, type: 2}
+    - {fileID: 11400000, guid: 2e93ab6270a07dd4cbecf60186897efe, type: 2}
+  - settings:
+      type: 1
+      min: 0.6
+      max: 0.98
+      value: 0
+    possibleBiomes:
+    - {fileID: 11400000, guid: ce75a4c4df042fd4caf07978d1b0c5d8, type: 2}
+    - {fileID: 11400000, guid: c070098a7a6021743bde945286081181, type: 2}
+    - {fileID: 11400000, guid: 602f7a0527e5d4840bcd9a7225bcf9bc, type: 2}
+    - {fileID: 11400000, guid: ee78c647ac812f54ab3bf8c80808c6a3, type: 2}
+    - {fileID: 11400000, guid: c3c1a646e4007de4a9b5255c0a3573af, type: 2}
+    - {fileID: 11400000, guid: 8a4a4666dac3f1146bec091dd12c102a, type: 2}
+    - {fileID: 11400000, guid: 55edb5759b6df084fb38eddbf778212c, type: 2}
+    - {fileID: 11400000, guid: 2e93ab6270a07dd4cbecf60186897efe, type: 2}
+  - settings:
+      type: 1
+      min: 0.98
+      max: 1
+      value: 0
+    possibleBiomes:
+    - {fileID: 11400000, guid: f40171501eabf3842ab39e52c9467e25, type: 2}
+    - {fileID: 11400000, guid: 602f7a0527e5d4840bcd9a7225bcf9bc, type: 2}
+    - {fileID: 11400000, guid: 55edb5759b6df084fb38eddbf778212c, type: 2}
+  references:
+    version: 2
+    RefIds: []

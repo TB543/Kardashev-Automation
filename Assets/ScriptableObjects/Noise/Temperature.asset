@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f7b02bb154896e4cad894560740ab9e, type: 3}
   m_Name: Temperature
   m_EditorClassIdentifier: Assembly-CSharp::Noise
-  scale: 200
+  scale: 300
   octaves:
   - frequency: 1
     amplitude: 1
@@ -33,19 +33,40 @@ MonoBehaviour:
   - settings:
       type: 1
       min: 0
-      max: 0.5
+      max: 0.33
       value: 0
     possibleBiomes:
-    - {fileID: 11400000, guid: ce75a4c4df042fd4caf07978d1b0c5d8, type: 2}
     - {fileID: 11400000, guid: 602f7a0527e5d4840bcd9a7225bcf9bc, type: 2}
+    - {fileID: 11400000, guid: 55edb5759b6df084fb38eddbf778212c, type: 2}
+    - {fileID: 11400000, guid: c070098a7a6021743bde945286081181, type: 2}
+    - {fileID: 11400000, guid: 2e93ab6270a07dd4cbecf60186897efe, type: 2}
+    - {fileID: 11400000, guid: c3c1a646e4007de4a9b5255c0a3573af, type: 2}
+    - {fileID: 11400000, guid: f40171501eabf3842ab39e52c9467e25, type: 2}
   - settings:
       type: 1
-      min: 0.5
+      min: 0.33
+      max: 0.66
+      value: 0
+    possibleBiomes:
+    - {fileID: 11400000, guid: 602f7a0527e5d4840bcd9a7225bcf9bc, type: 2}
+    - {fileID: 11400000, guid: 55edb5759b6df084fb38eddbf778212c, type: 2}
+    - {fileID: 11400000, guid: c070098a7a6021743bde945286081181, type: 2}
+    - {fileID: 11400000, guid: ce75a4c4df042fd4caf07978d1b0c5d8, type: 2}
+    - {fileID: 11400000, guid: 8a4a4666dac3f1146bec091dd12c102a, type: 2}
+    - {fileID: 11400000, guid: f40171501eabf3842ab39e52c9467e25, type: 2}
+    - {fileID: 11400000, guid: 11978c4af952c85448a24f09baa6984a, type: 2}
+  - settings:
+      type: 1
+      min: 0.66
       max: 1
       value: 0
     possibleBiomes:
-    - {fileID: 11400000, guid: c3c1a646e4007de4a9b5255c0a3573af, type: 2}
     - {fileID: 11400000, guid: 602f7a0527e5d4840bcd9a7225bcf9bc, type: 2}
+    - {fileID: 11400000, guid: 55edb5759b6df084fb38eddbf778212c, type: 2}
+    - {fileID: 11400000, guid: c070098a7a6021743bde945286081181, type: 2}
+    - {fileID: 11400000, guid: ee78c647ac812f54ab3bf8c80808c6a3, type: 2}
+    - {fileID: 11400000, guid: 8a4a4666dac3f1146bec091dd12c102a, type: 2}
+    - {fileID: 11400000, guid: f40171501eabf3842ab39e52c9467e25, type: 2}
   references:
     version: 2
     RefIds: []
