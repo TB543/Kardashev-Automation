@@ -1,5 +1,6 @@
 using System;
 using Unity.Burst;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -18,13 +19,19 @@ public static class NoiseSpline
         public float value;
 
         [NonSerialized]
-        public NoiseGenerator.Settings noise;
-        [NonSerialized]
-        public int biome;
+        public BlobArray<int> biomes;
+    }
+
+    // struct for return type
+    public struct Result
+    {
+        public NoiseJob.Type type;
+        public float value;
+        public NativeHashSet<int> biomes;
     }
 
     // resolves the splines value
-    public static NoiseJob.Result Resolve(float2 tile, float noise, ref BlobArray<NoiseSpline.Settings> settings)
+    public static Result Resolve(float2 tile, float noise, ref BlobArray<NoiseSpline.Settings> settings)
     {
         for (int i = 0; i < settings.Length; i++)
         {
@@ -33,15 +40,18 @@ public static class NoiseSpline
                 switch (settings[i].type)
                 {
                     case NoiseJob.Type.Noise:
-                        return NoiseGenerator.Perlin(tile, ref settings[i].noise);
-                    case NoiseJob.Type.Biome:
-                        return new NoiseJob.Result { type = NoiseJob.Type.Biome, value = settings[i].biome };
+                        return new Result { type = NoiseJob.Type.Noise, value = noise };
                     case NoiseJob.Type.Value:
-                        return new NoiseJob.Result { type = NoiseJob.Type.Value, value = settings[i].value };
+                        return new Result { type = NoiseJob.Type.Value, value = settings[i].value };
+                    case NoiseJob.Type.Biome:
+                        NativeHashSet<int> biomes = new(settings[i].biomes.Length, Allocator.TempJob);
+                        for (int j = 0; j < settings[i].biomes.Length; j++)
+                            biomes.Add(settings[i].biomes[j]);
+                        return new Result { type = NoiseJob.Type.Biome, biomes = biomes };
                 }
             }
         }
 
-        return new NoiseJob.Result { type = NoiseJob.Type.Noise, value=noise };
+        return new Result { type = NoiseJob.Type.Noise, value=noise };
     }
 }

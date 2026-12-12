@@ -14,10 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Biome
   sprites:
   - {fileID: 5251734906795025119, guid: d7cd3b93104fdb4419605797fc8b0e62, type: 3}
-  settings:
-    minTemperature: 0
-    maxTemperature: 0
-    minHumidity: 0
-    maxHumidity: 0
-    minElevation: 0
-    maxElevation: 0
+  debugColor: {r: 1, g: 1, b: 1, a: 1}

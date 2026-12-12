@@ -34,7 +34,7 @@ public static class NoiseGenerator
     }
 
     // perlin noise generator
-    public static NoiseJob.Result Perlin(float2 tile, ref Settings settings)
+    public static NoiseSpline.Result Perlin(float2 tile, ref Settings settings)
     {
         // base values
         float noiseHeight = 0f;
@@ -44,7 +44,6 @@ public static class NoiseGenerator
         // calculates base noise
         for (int i = 0; i < settings.octaves.Length; i++)
         {
-            //if (settings.octaves.Length == 2 && settings.octaves[0].frequency == 0) return new NoiseSpline.Result{ type = NoiseSpline.Type.Biome, value = 1 };
             Octave octave = settings.octaves[i];
             noiseHeight += noise.cnoise(coordinate * octave.frequency + octave.offset) * octave.amplitude;
             maxPossibleHeight += octave.amplitude;

@@ -31,11 +31,8 @@ public class Noise : ScriptableObject
         [Unpack]
         public NoiseSpline.Settings settings;
 
-        [ShowIf("settings.type", NoiseJob.Type.Noise)]
-        public Noise noise;
-
         [ShowIf("settings.type", NoiseJob.Type.Biome)]
-        public Biome biome;
+        public Biome[] possibleBiomes;
     }
 
     [SerializeField] private float scale;
@@ -47,7 +44,6 @@ public class Noise : ScriptableObject
 
     private int seed;
     private Action regenerateTerrain;
-    private Noise parentNoise;
     private BlobAssetReference<NoiseGenerator.Settings> blob;
 
     public BlobAssetReference<NoiseGenerator.Settings> Settings => blob;
@@ -57,7 +53,7 @@ public class Noise : ScriptableObject
     {
         BlobBuilder builder = new(Allocator.Temp);
         ref NoiseGenerator.Settings root = ref builder.ConstructRoot<NoiseGenerator.Settings>();
-        InitBlob(function, seed, builder, ref root, this);
+        InitBlob(function, seed, builder, ref root);
         blob = builder.CreateBlobAssetReference<NoiseGenerator.Settings>(Allocator.Persistent);
         builder.Dispose();
     }
@@ -67,7 +63,7 @@ public class Noise : ScriptableObject
     {
         InitEditorTransforms(coordinateTranformations);
         if (!Application.isPlaying) return;
-        parentNoise.Init(parentNoise.regenerateTerrain, parentNoise.seed);
+        Init(regenerateTerrain, seed);
         regenerateTerrain?.Invoke();
     }
 
@@ -78,12 +74,6 @@ public class Noise : ScriptableObject
         if (!Application.isPlaying) return;
         if (blob.IsCreated)
             blob.Dispose();
-
-        // frees references to other objects
-        if (splines != null)
-            foreach (Spline spline in splines)
-                if (spline.noise != null)
-                    spline.noise.OnDestroy();
     }
 
     // creates serialized references for coord transforms as needed
@@ -100,14 +90,12 @@ public class Noise : ScriptableObject
     }
 
     // loads the runtime settings into a blob
-    private void InitBlob(Action function, int seed, BlobBuilder builder, ref NoiseGenerator.Settings root, Noise parent)
+    private void InitBlob(Action function, int seed, BlobBuilder builder, ref NoiseGenerator.Settings root)
     {
         // initialize
-        parentNoise = parent;
         regenerateTerrain = function;
         this.seed = seed;
         OnDestroy();
-        System.Random random = new(seed);
 
         // load runtime splines
         root.scale = scale;
@@ -116,15 +104,13 @@ public class Noise : ScriptableObject
             BlobBuilderArray<NoiseSpline.Settings> splinesBlob = builder.Allocate(ref root.splines, splines.Length);
             for (int i = 0; i < splines.Length; i++)
             {
+                // load biomes into spline
                 splinesBlob[i] = splines[i].settings;
-                if (splines[i].noise != null)
+                BlobBuilderArray<int> biomesBlob = builder.Allocate(ref splinesBlob[i].biomes, splines[i].possibleBiomes.Length);
+                for (int j = 0; j < splines[i].possibleBiomes.Length; j++)
                 {
-                    splines[i].noise.InitBlob(function, random.Next(), builder, ref splinesBlob[i].noise, parent);
-                }
-                if (splines[i].biome != null)
-                {
-                    splines[i].biome.Init(function);
-                    splinesBlob[i].biome = splines[i].biome.Id;
+                    splines[i].possibleBiomes[j].Init();
+                    biomesBlob[j] = splines[i].possibleBiomes[j].Id;
                 }
             }
         }
@@ -136,7 +122,7 @@ public class Noise : ScriptableObject
             postProcessing = postProcessing,
             coordinateTransformations = coordinateTranformations
         };
-        InitNoiseSettings(ref root, settings, random, builder);
+        InitNoiseSettings(ref root, settings, new(seed), builder);
     }
 
     // initializes runtime settings for a noise object

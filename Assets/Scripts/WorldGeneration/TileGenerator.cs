@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Collections;
+using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
@@ -7,7 +8,7 @@ using UnityEngine.Tilemaps;
 
 public class TileGenerator : MonoBehaviour
 {
-    [SerializeField] private Noise noise;
+    [SerializeField] private Noise[] noises;
 
     private Camera cam;
     private Tilemap map;
@@ -23,7 +24,9 @@ public class TileGenerator : MonoBehaviour
         map = GetComponent<Tilemap>();
         mapPlane = new(map.transform.forward, map.transform.position);
         OnValidate();
-        noise.Init(this.OnValidate, 0); // todo these number values are the seed 
+        System.Random seed = new(0); // todo this number value is the seed 
+        foreach (Noise noise in noises)
+            noise.Init(this.OnValidate, seed.Next()); 
     }
 
     // Update is called once per frame
@@ -39,7 +42,8 @@ public class TileGenerator : MonoBehaviour
     // frees resources on exit
     private void OnDestroy()
     {
-        noise.OnDestroy();
+        foreach (Noise noise in noises)
+            noise.OnDestroy();
     }
 
     // regenerates all visible terrain when editor settings are changed
@@ -104,12 +108,18 @@ public class TileGenerator : MonoBehaviour
         for (int i = 0; i < area.Count; i++)
             tiles[i] = new(area[i].x, area[i].y);
 
+        // gets noise native array
+        NativeArray<BlobAssetReference<NoiseGenerator.Settings>> noiseParams = new(noises.Length, Allocator.TempJob);
+        for (int i = 0; i < noises.Length; i++)
+            noiseParams[i] = noises[i].Settings;
+
+
         // submits job to calculate biomes for each tile
         NativeArray<NoiseJob.Result> results = new(tiles.Length, Allocator.TempJob);
         JobHandle job = new NoiseJob
         {
             tiles=tiles,
-            noise=noise.Settings,
+            noises=noiseParams,
             results=results
         }.Schedule(tiles.Length, 32);
 
@@ -118,11 +128,14 @@ public class TileGenerator : MonoBehaviour
         for (int i = 0; i < results.Length; i++)
         {
             if (results[i].type != NoiseJob.Type.Biome)
-                throw new System.Exception("1 or more of your noise splines are not set to return biome indicies");
+                throw new System.Exception("Invalid NoiseJob return type. Expected Type.Biome");
+            if (results[i].value == -1)
+                throw new System.Exception("Found a tile with no possible biomes for given noise settings");
             map.SetTile((Vector3Int)area[i], Biome.GetById((int)results[i].value).GetTile());
         }
 
         tiles.Dispose();
+        noiseParams.Dispose();
         results.Dispose();
     }
 

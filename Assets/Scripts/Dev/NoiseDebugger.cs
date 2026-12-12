@@ -5,41 +5,52 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UI;
 
-// note it is recommended to use this class on noise that does not have splines
 public class NoiseDebugger : MonoBehaviour
 {
-    [SerializeField] private Noise noise;
+    [SerializeField] private Noise[] noises;
     [SerializeField] private int size = 2000;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        noise.Init(OnValidate, 0);
+        System.Random seed = new(0); // note this number value is the seed 
+        foreach (Noise noise in noises)
+            noise.Init(OnValidate, seed.Next());
         OnValidate();
     }
 
     // cleans up resources
     private void OnDestroy()
     {
-        noise.OnDestroy();
+        foreach (Noise noise in noises)
+            noise.OnDestroy();
     }
 
     // updates the noise view
     private void OnValidate()
     {
+        // does nothing if game has not finished setting up
+        if (!Application.isPlaying) return;
+        foreach (Noise noise in noises)
+            if (!noise.Settings.IsCreated) return;
+
         // setup job
-        if (!Application.isPlaying || !noise.Settings.IsCreated) return;
         NativeArray<float2> tiles = new(size * size, Allocator.TempJob);
         for (int x = 0; x < size; x++)
             for (int y = 0; y < size; y++)
                 tiles[(size * y) + x] = new(x, y);
+
+        // gets noise native array
+        NativeArray<BlobAssetReference<NoiseGenerator.Settings>> noiseParams = new(noises.Length, Allocator.TempJob);
+        for (int i = 0; i < noises.Length; i++)
+            noiseParams[i] = noises[i].Settings;
 
         // submits job to calculate biomes for each tile
         NativeArray<NoiseJob.Result> results = new(tiles.Length, Allocator.TempJob);
         JobHandle job = new NoiseJob
         {
             tiles = tiles,
-            noise=noise.Settings,
+            noises=noiseParams,
             results = results
         }.Schedule(tiles.Length, 32);
 
@@ -47,21 +58,27 @@ public class NoiseDebugger : MonoBehaviour
         job.Complete();
         Texture2D texture = new(size, size, TextureFormat.RGBA32, false);
         Color[] pixels = new Color[results.Length];
-        bool warningFlag = false;
+        bool warning = false;
         for (int i = 0; i < results.Length; i++)
         {
             if (results[i].type == NoiseJob.Type.Biome)
-                warningFlag = true;
-            pixels[i] = new(results[i].value, results[i].value, results[i].value, 1f);
+                pixels[i] = Biome.GetById((int)results[i].value).DebugColor;
+            else
+            {
+                if (results[i].type == NoiseJob.Type.Multiple)
+                    warning = true;
+                pixels[i] = new(results[i].value, results[i].value, results[i].value, 1f);
+            }
         }
-        if (warningFlag)
-            Debug.LogWarning("Warning noise debugger is returning biome indicies, which can give inaccurate noise images");
 
         // draw
+        if (warning)
+            Debug.LogWarning("Found a tile with no possible biomes for given noise settings");
         texture.SetPixels(pixels);
         texture.Apply();
         GetComponent<RawImage>().texture = texture;
         tiles.Dispose();
+        noiseParams.Dispose();
         results.Dispose();
     }
 }

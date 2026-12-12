@@ -12,54 +12,39 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f7b02bb154896e4cad894560740ab9e, type: 3}
   m_Name: Continentalness
   m_EditorClassIdentifier: Assembly-CSharp::Noise
-  scale: 0.0001
+  scale: 200
   octaves:
-  - frequency: 0.000000476837
-    amplitude: 0.751468
-  - frequency: 0.000000485479
-    amplitude: 0.751468
-  - frequency: 0.000000953674
-    amplitude: 0.357734
-  - frequency: 0.000000970962
-    amplitude: 0.357734
-  - frequency: 0.000001907349
-    amplitude: 0.357734
-  - frequency: 0.000001941924
-    amplitude: 0.357734
-  - frequency: 0.000003814697
-    amplitude: 0.187867
-  - frequency: 0.000003883849
-    amplitude: 0.187867
-  - frequency: 0.000007629395
-    amplitude: 0.0939335
-  - frequency: 0.000007767698
-    amplitude: 0.0939335
-  - frequency: 0.000015258789
-    amplitude: 0.0234834
-  - frequency: 0.000015535397
-    amplitude: 0.0234834
-  - frequency: 0.000030517578
-    amplitude: 0.0117417
-  - frequency: 0.000031070795
-    amplitude: 0.0117417
-  - frequency: 0.000061035156
-    amplitude: 0.00587084
-  - frequency: 0.00006214159
-    amplitude: 0.00587084
-  - frequency: 0.00012207031
-    amplitude: 0.00293542
-  - frequency: 0.00012428318
-    amplitude: 0.00293542
-  postProcessing: []
+  - frequency: 1
+    amplitude: 1
+  - frequency: 2
+    amplitude: 0.5
+  - frequency: 4
+    amplitude: 0.25
+  - frequency: 8
+    amplitude: 0.125
+  postProcessing:
+  - type: 5
+    contrast: 0
+    steps: 0
+    threshold: 0
+    power: 0
   coordinateTranformations: []
   splines:
   - settings:
       type: 1
-      min: -3.59
-      max: 3.59
+      min: 0
+      max: 0.5
       value: 0
-    noise: {fileID: 0}
-    biome: {fileID: 11400000, guid: c070098a7a6021743bde945286081181, type: 2}
+    possibleBiomes:
+    - {fileID: 11400000, guid: 602f7a0527e5d4840bcd9a7225bcf9bc, type: 2}
+  - settings:
+      type: 1
+      min: 0.5
+      max: 1
+      value: 0
+    possibleBiomes:
+    - {fileID: 11400000, guid: ce75a4c4df042fd4caf07978d1b0c5d8, type: 2}
+    - {fileID: 11400000, guid: c3c1a646e4007de4a9b5255c0a3573af, type: 2}
   references:
     version: 2
     RefIds: []
