@@ -14,7 +14,8 @@ public static class NoisePostProcessing
         Terrace,
         Ridge,
         Threshold,
-        Redistribute
+        Redistribute,
+        Remap
     }
 
     // struct to store the post processing function and parameters
@@ -30,11 +31,13 @@ public static class NoisePostProcessing
         public int steps;
 
         [ShowIf("type", Type.Threshold)]
-        [Range(0f, 1f)]
         public float threshold;
 
         [ShowIf("type", Type.Redistribute)]
         public float power;
+
+        [NonSerialized]
+        public float range;
     }
 
     // applies all post processing
@@ -58,6 +61,9 @@ public static class NoisePostProcessing
                     break;
                 case Type.Redistribute:
                     noise = Redistribute(noise, processes[i].power);
+                    break;
+                case Type.Remap:
+                    noise = Remap(noise, processes[i].range);
                     break;
             }
         }
@@ -92,5 +98,11 @@ public static class NoisePostProcessing
     private static float Redistribute(float noise, float power)
     {
         return math.pow(noise, power);
+    }
+
+    // remap to [0, 1]
+    private static float Remap(float noise, float range)
+    {
+        return math.unlerp(-range, range, noise);
     }
 }

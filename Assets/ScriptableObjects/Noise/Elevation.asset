@@ -12,13 +12,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f7b02bb154896e4cad894560740ab9e, type: 3}
   m_Name: Elevation
   m_EditorClassIdentifier: Assembly-CSharp::Noise
-  noise:
-    octaves: 4
-    scale: 800
-    persistence: 0.5
-    lacunarity: 2
-  postProcessing: []
+  scale: 800
+  octaves:
+  - frequency: 1
+    amplitude: 1
+  - frequency: 2
+    amplitude: 0.5
+  - frequency: 4
+    amplitude: 0.25
+  - frequency: 8
+    amplitude: 0.125
+  postProcessing:
+  - type: 5
+    contrast: 0
+    steps: 0
+    threshold: 0
+    power: 0
   coordinateTranformations: []
+  splines:
+  - settings:
+      type: 0
+      min: 0
+      max: 0.5
+      value: 0
+    noise: {fileID: 11400000, guid: 05f9b84e320d71945a35dfe290bd755f, type: 2}
+    biome: {fileID: 0}
   references:
     version: 2
     RefIds: []

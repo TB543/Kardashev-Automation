@@ -59,8 +59,8 @@ public static class NoiseCoordTransform
 
     private static float2 DomainWarp(float2 coordinate, float warpStrength, ref NoiseGenerator.Settings noise)
     {
-        float warpX = NoiseGenerator.Perlin(coordinate, ref noise);
-        float warpY = NoiseGenerator.Perlin(coordinate + 100, ref noise);
+        float warpX = NoiseGenerator.Perlin(coordinate, ref noise).value;
+        float warpY = NoiseGenerator.Perlin(coordinate + 100, ref noise).value;
         coordinate.x = coordinate.x + warpX * warpStrength;
         coordinate.y = coordinate.y + warpX * warpStrength;
         return coordinate;

@@ -256,7 +256,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1282615617
+--- !u!1001 &1314429654
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -268,10 +268,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: NoiseDebugView
       objectReference: {fileID: 0}
-    - target: {fileID: 484840284503092701, guid: ba3882f9c378a90418f900d32361113e, type: 3}
-      propertyPath: noise
-      value: 
-      objectReference: {fileID: 11400000, guid: a97b20f8e03d1274ca2123ee1c500c53, type: 2}
     - target: {fileID: 5224777487396411180, guid: ba3882f9c378a90418f900d32361113e, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -362,4 +358,4 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 519420032}
-  - {fileID: 1282615617}
+  - {fileID: 1314429654}

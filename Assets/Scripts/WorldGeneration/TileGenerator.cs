@@ -7,16 +7,11 @@ using UnityEngine.Tilemaps;
 
 public class TileGenerator : MonoBehaviour
 {
-    [SerializeField] private Noise continentMask;
-    [SerializeField] private Noise elevation;
-    [SerializeField] private Noise temperature;
-    [SerializeField] private Noise humidity;
-    [SerializeField] private Biome[] biomes;
+    [SerializeField] private Noise noise;
 
     private Camera cam;
     private Tilemap map;
     private Plane mapPlane;
-    private NativeArray<BiomeGenerator.Settings> biomeSettings;
     private bool regernerateTerrain = false;
     private Vector2Int[] currentBbox = { Vector2Int.one * 10000, Vector2Int.one * 10000 };
     private readonly Vector2[] corners = { Vector2.zero, Vector2.up, Vector2.right, Vector2.one };
@@ -28,14 +23,7 @@ public class TileGenerator : MonoBehaviour
         map = GetComponent<Tilemap>();
         mapPlane = new(map.transform.forward, map.transform.position);
         OnValidate();
-
-        // todo these number values are the seed 
-        continentMask.Init(this.OnValidate, 0);
-        elevation.Init(this.OnValidate, 0);
-        temperature.Init(this.OnValidate, 1);
-        humidity.Init(this.OnValidate, 2);
-        foreach (Biome biome in biomes)
-            biome.Init(this.OnValidate);
+        noise.Init(this.OnValidate, 0); // todo these number values are the seed 
     }
 
     // Update is called once per frame
@@ -51,12 +39,7 @@ public class TileGenerator : MonoBehaviour
     // frees resources on exit
     private void OnDestroy()
     {
-        continentMask.OnDestroy();
-        elevation.OnDestroy();
-        temperature.OnDestroy();
-        humidity.OnDestroy();
-        if (biomeSettings.IsCreated)
-            biomeSettings.Dispose();
+        noise.OnDestroy();
     }
 
     // regenerates all visible terrain when editor settings are changed
@@ -64,11 +47,6 @@ public class TileGenerator : MonoBehaviour
     {
         if (!Application.isPlaying) return;
         regernerateTerrain = true;
-        if (biomeSettings.IsCreated)
-            biomeSettings.Dispose();
-        biomeSettings = new(biomes.Length, Allocator.Persistent);
-        for (int i = 0; i < biomes.Length; i++)
-            biomeSettings[i] = biomes[i].Settings;
     }
 
     // gets the bbox off visible tiles
@@ -127,22 +105,22 @@ public class TileGenerator : MonoBehaviour
             tiles[i] = new(area[i].x, area[i].y);
 
         // submits job to calculate biomes for each tile
-        NativeArray<int> results = new(tiles.Length, Allocator.TempJob);
-        JobHandle job = new BiomeGenerator
+        NativeArray<NoiseJob.Result> results = new(tiles.Length, Allocator.TempJob);
+        JobHandle job = new NoiseJob
         {
             tiles=tiles,
-            continentalness=continentMask.Settings,
-            elevation=elevation.Settings,
-            temperature=temperature.Settings,
-            humidity=humidity.Settings,
-            biomes=biomeSettings,
+            noise=noise.Settings,
             results=results
         }.Schedule(tiles.Length, 32);
 
         // sets the tiles
         job.Complete();
         for (int i = 0; i < results.Length; i++)
-            map.SetTile((Vector3Int)area[i], biomes[results[i]].GetTile());
+        {
+            if (results[i].type != NoiseJob.Type.Biome)
+                throw new System.Exception("1 or more of your noise splines are not set to return biome indicies");
+            map.SetTile((Vector3Int)area[i], Biome.GetById((int)results[i].value).GetTile());
+        }
 
         tiles.Dispose();
         results.Dispose();

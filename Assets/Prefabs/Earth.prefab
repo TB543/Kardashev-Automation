@@ -144,13 +144,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2369b45d2122bb45bffb23c5b30f308, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TileGenerator
-  continentMask: {fileID: 11400000, guid: a97b20f8e03d1274ca2123ee1c500c53, type: 2}
-  elevation: {fileID: 11400000, guid: fd96603cc48f4ba4da1868ab4a2a0fdc, type: 2}
-  temperature: {fileID: 11400000, guid: af2087a057598ec41b0c6f13cc1b66a9, type: 2}
-  humidity: {fileID: 11400000, guid: 05f9b84e320d71945a35dfe290bd755f, type: 2}
-  biomes:
-  - {fileID: 11400000, guid: 602f7a0527e5d4840bcd9a7225bcf9bc, type: 2}
-  - {fileID: 11400000, guid: ce75a4c4df042fd4caf07978d1b0c5d8, type: 2}
+  noise: {fileID: 11400000, guid: a97b20f8e03d1274ca2123ee1c500c53, type: 2}
 --- !u!1 &8491295179858845016
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,4 +1,3 @@
-using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
@@ -6,30 +5,11 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UI;
 
+// note it is recommended to use this class on noise that does not have splines
 public class NoiseDebugger : MonoBehaviour
 {
     [SerializeField] private Noise noise;
     [SerializeField] private int size = 2000;
-
-
-    // perlin job
-    [BurstCompile]
-    public struct NoiseJob : IJobParallelFor
-    {
-        [ReadOnly]
-        public NativeArray<float2> tiles;
-        [ReadOnly]
-        public BlobAssetReference<NoiseGenerator.Settings> settings;
-
-        [WriteOnly]
-        public NativeArray<float> results;
-
-        // runs perlin in parallel
-        public void Execute(int index)
-        {
-            results[index] = NoiseGenerator.Perlin(tiles[index], ref settings.Value);
-        }
-    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -55,11 +35,11 @@ public class NoiseDebugger : MonoBehaviour
                 tiles[(size * y) + x] = new(x, y);
 
         // submits job to calculate biomes for each tile
-        NativeArray<float> results = new(tiles.Length, Allocator.TempJob);
+        NativeArray<NoiseJob.Result> results = new(tiles.Length, Allocator.TempJob);
         JobHandle job = new NoiseJob
         {
             tiles = tiles,
-            settings=noise.Settings,
+            noise=noise.Settings,
             results = results
         }.Schedule(tiles.Length, 32);
 
@@ -67,8 +47,15 @@ public class NoiseDebugger : MonoBehaviour
         job.Complete();
         Texture2D texture = new(size, size, TextureFormat.RGBA32, false);
         Color[] pixels = new Color[results.Length];
+        bool warningFlag = false;
         for (int i = 0; i < results.Length; i++)
-            pixels[i] = new(results[i], results[i], results[i], 1f);
+        {
+            if (results[i].type == NoiseJob.Type.Biome)
+                warningFlag = true;
+            pixels[i] = new(results[i].value, results[i].value, results[i].value, 1f);
+        }
+        if (warningFlag)
+            Debug.LogWarning("Warning noise debugger is returning biome indicies, which can give inaccurate noise images");
 
         // draw
         texture.SetPixels(pixels);
