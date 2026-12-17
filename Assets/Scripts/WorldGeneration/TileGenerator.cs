@@ -23,10 +23,10 @@ public class TileGenerator : MonoBehaviour
         cam = Camera.main;
         map = GetComponent<Tilemap>();
         mapPlane = new(map.transform.forward, map.transform.position);
-        OnValidate();
+        RegenerateTerrain();
         System.Random seed = new(0); // todo this number value is the seed 
         foreach (Noise noise in noises)
-            noise.Init(this.OnValidate, seed.Next()); 
+            noise.Init(this.RegenerateTerrain, seed.Next()); 
     }
 
     // Update is called once per frame
@@ -42,14 +42,14 @@ public class TileGenerator : MonoBehaviour
     // frees resources on exit
     private void OnDestroy()
     {
+        Biome.Dispose();
         foreach (Noise noise in noises)
-            noise.OnDestroy();
+            noise.Dispose();
     }
 
     // regenerates all visible terrain when editor settings are changed
-    private void OnValidate()
+    private void RegenerateTerrain()
     {
-        if (!Application.isPlaying) return;
         regernerateTerrain = true;
     }
 

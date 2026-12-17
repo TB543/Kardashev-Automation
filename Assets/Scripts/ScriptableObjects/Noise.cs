@@ -2,7 +2,6 @@ using System;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
-using UnityEngine.UI;
 
 [CreateAssetMenu(fileName = "Noise", menuName = "Scriptable Objects/Noise")]
 public class Noise : ScriptableObject
@@ -69,10 +68,9 @@ public class Noise : ScriptableObject
     }
 
     // frees on destroy
-    public void OnDestroy()
+    public void Dispose()
     {
         // frees this object
-        if (!Application.isPlaying) return;
         if (blob.IsCreated)
             blob.Dispose();
     }
@@ -96,7 +94,7 @@ public class Noise : ScriptableObject
         // initialize
         regenerateTerrain = function;
         this.seed = seed;
-        OnDestroy();
+        Dispose();
 
         // load runtime splines
         root.scale = scale;

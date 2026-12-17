@@ -1,10 +1,8 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using UnityEngine.UI;
 
 [CreateAssetMenu(fileName = "Biome", menuName = "Scriptable Objects/Biome")]
 public class Biome : ScriptableObject
@@ -47,6 +45,12 @@ public class Biome : ScriptableObject
             tiles[i] = tile;
         }
         return id;
+    }
+
+    // removes all biomes from biome map
+    public static void Dispose()
+    {
+        biomeMap = new();
     }
 
     // randomly selects a tile for the given biome to draw

@@ -15,25 +15,21 @@ public class NoiseDebugger : MonoBehaviour
     {
         System.Random seed = new(UnityEngine.Random.Range(0, 10000)); // note this number value is the seed 
         foreach (Noise noise in noises)
-            noise.Init(OnValidate, seed.Next());
-        OnValidate();
+            noise.Init(UpdateTerrain, seed.Next());
+        UpdateTerrain();
     }
 
     // cleans up resources
     private void OnDestroy()
     {
+        Biome.Dispose();
         foreach (Noise noise in noises)
-            noise.OnDestroy();
+            noise.Dispose();
     }
 
     // updates the noise view
-    private void OnValidate()
+    private void UpdateTerrain()
     {
-        // does nothing if game has not finished setting up
-        if (!Application.isPlaying) return;
-        foreach (Noise noise in noises)
-            if (!noise.Settings.IsCreated) return;
-
         // setup job
         NativeArray<float2> tiles = new(size * size, Allocator.TempJob);
         for (int x = 0; x < size; x++)
