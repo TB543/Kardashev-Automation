@@ -2,6 +2,7 @@ using System;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.UI;
 
 [CreateAssetMenu(fileName = "Noise", menuName = "Scriptable Objects/Noise")]
 public class Noise : ScriptableObject
@@ -106,12 +107,8 @@ public class Noise : ScriptableObject
             {
                 // load biomes into spline
                 splinesBlob[i] = splines[i].settings;
-                BlobBuilderArray<int> biomesBlob = builder.Allocate(ref splinesBlob[i].biomes, splines[i].possibleBiomes.Length);
                 for (int j = 0; j < splines[i].possibleBiomes.Length; j++)
-                {
-                    splines[i].possibleBiomes[j].Init();
-                    biomesBlob[j] = splines[i].possibleBiomes[j].Id;
-                }
+                    splinesBlob[i].biomes |= splines[i].possibleBiomes[j].Init();
             }
         }
 

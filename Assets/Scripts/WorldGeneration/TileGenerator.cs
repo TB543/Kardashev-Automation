@@ -131,7 +131,7 @@ public class TileGenerator : MonoBehaviour
                 throw new System.Exception("Invalid NoiseJob return type. Expected Type.Biome");
             if (results[i].value == -1)
                 throw new System.Exception("Found a tile with no possible biomes for given noise settings");
-            map.SetTile((Vector3Int)area[i], Biome.GetById((int)results[i].value).GetTile());
+            map.SetTile((Vector3Int)area[i], Biome.GetById(results[i].biomes).GetTile());
         }
 
         tiles.Dispose();

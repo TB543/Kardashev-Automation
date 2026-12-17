@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using UnityEngine.UI;
 
 [CreateAssetMenu(fileName = "Biome", menuName = "Scriptable Objects/Biome")]
 public class Biome : ScriptableObject
@@ -10,32 +13,40 @@ public class Biome : ScriptableObject
     [SerializeField] private Color debugColor;
 
     private Tile[] tiles;
-    private int id = -1;
 
     public Color DebugColor => debugColor;
-    public int Id => id;
 
-    private static Dictionary<int, Biome> biomeMap = new();
+    private static Dictionary<ulong, Biome> biomeMap = new();
 
     // allows recalling biome by id
-    public static Biome GetById(int id)
+    public static Biome GetById(ulong id)
     {
-        return biomeMap[id];
+        return biomeMap[1UL << math.tzcnt(id)];
     }
 
-    // sets the function to regenerate the terrain (called when values are changed in unity editor when debugging)
-    public void Init()
+    // sets the function to regenerate the terrain (called when values are changed in unity editor when debugging) and returns biome id
+    public ulong Init()
     {
-        if (id != -1) return;
-        tiles = new Tile[sprites.Length];
-        id = biomeMap.Count;
+        // handles if biome has already been initalized
+        if (biomeMap.ContainsValue(this))
+            return biomeMap.First(x => x.Value == this).Key;
+
+        // set biome id
+        ulong id = 0;
+        if (biomeMap.Count > 64)
+            throw new System.Exception("Only 64 biomes are allowed per terrain");
+        id |= 1UL << biomeMap.Count;
         biomeMap[id] = this;
+
+        // init sprites
+        tiles = new Tile[sprites.Length];
         for (int i = 0; i < sprites.Length; i++)
         {
             Tile tile = CreateInstance<Tile>();
             tile.sprite = sprites[i];
             tiles[i] = tile;
         }
+        return id;
     }
 
     // randomly selects a tile for the given biome to draw

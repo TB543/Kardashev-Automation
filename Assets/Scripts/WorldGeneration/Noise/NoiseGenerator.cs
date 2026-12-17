@@ -34,7 +34,7 @@ public static class NoiseGenerator
     }
 
     // perlin noise generator
-    public static NoiseSpline.Result Perlin(float2 tile, ref Settings settings)
+    public static NoiseJob.Result Perlin(float2 tile, ref Settings settings)
     {
         // base values
         float noiseHeight = 0f;

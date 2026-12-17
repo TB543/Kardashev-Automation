@@ -13,7 +13,7 @@ public class NoiseDebugger : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        System.Random seed = new(0); // note this number value is the seed 
+        System.Random seed = new(UnityEngine.Random.Range(0, 10000)); // note this number value is the seed 
         foreach (Noise noise in noises)
             noise.Init(OnValidate, seed.Next());
         OnValidate();
@@ -62,7 +62,7 @@ public class NoiseDebugger : MonoBehaviour
         for (int i = 0; i < results.Length; i++)
         {
             if (results[i].type == NoiseJob.Type.Biome && (int)results[i].value != -1)
-                pixels[i] = Biome.GetById((int)results[i].value).DebugColor;
+                pixels[i] = Biome.GetById(results[i].biomes).DebugColor;
             else
             {
                 if (results[i].type == NoiseJob.Type.Multiple)

@@ -144,7 +144,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2369b45d2122bb45bffb23c5b30f308, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TileGenerator
-  noise: {fileID: 11400000, guid: a97b20f8e03d1274ca2123ee1c500c53, type: 2}
+  noises:
+  - {fileID: 11400000, guid: a97b20f8e03d1274ca2123ee1c500c53, type: 2}
+  - {fileID: 11400000, guid: af2087a057598ec41b0c6f13cc1b66a9, type: 2}
+  - {fileID: 11400000, guid: 8c4f26ec62c2a514f9830126d134fe7e, type: 2}
 --- !u!1 &8491295179858845016
 GameObject:
   m_ObjectHideFlags: 0
